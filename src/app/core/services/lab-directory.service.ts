@@ -1,6 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, shareReplay } from 'rxjs';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { LabSummaryDTO } from '../models/api.models';
 import { LabsService } from './labs.service';
 
 export interface LabSummary {
@@ -28,26 +27,47 @@ export function deriveShortTitle(title: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : MAX_SHORT_TITLE)}…`;
 }
 
-/** Lightweight, cached list of the labs used by the public navigation (navbar, footer). */
+/**
+ * Lab list of the public website (navbar, footer, home page), loaded once from the
+ * lightweight /api/labs/summary endpoint. The request starts when the app boots
+ * (see app.config.ts) so the menus are ready before the first click.
+ */
 @Injectable({ providedIn: 'root' })
 export class LabDirectoryService {
   private readonly labsService = inject(LabsService);
 
-  private readonly labs$ = this.labsService.findAll().pipe(
-    map((labs) => labs
-      .filter((lab) => !!lab.acronym)
-      .map((lab) => {
-        const title = (lab.titleFr ?? lab.titleEn ?? '').trim();
-        return {
-          acronym: lab.acronym as string,
-          title,
-          shortTitle: lab.shortTitle?.trim() || deriveShortTitle(title)
-        };
-      })
-      .sort((a, b) => a.acronym.localeCompare(b.acronym))),
-    catchError(() => of<LabSummary[]>([])),
-    shareReplay(1)
-  );
+  private readonly summariesState = signal<LabSummaryDTO[]>([]);
+  private readonly loadedState = signal(false);
+  private readonly failedState = signal(false);
 
-  readonly labs = toSignal(this.labs$, { initialValue: [] as LabSummary[] });
+  /** Raw summaries (members count, axes...), sorted by acronym. */
+  readonly summaries = this.summariesState.asReadonly();
+  /** True once the request has answered, successfully or not. */
+  readonly loaded = this.loadedState.asReadonly();
+  readonly failed = this.failedState.asReadonly();
+
+  /** Navigation entries. */
+  readonly labs = computed<LabSummary[]>(() => this.summariesState()
+    .filter((lab) => !!lab.acronym)
+    .map((lab) => {
+      const title = (lab.titleFr ?? lab.titleEn ?? '').trim();
+      return {
+        acronym: lab.acronym as string,
+        title,
+        shortTitle: lab.shortTitle?.trim() || deriveShortTitle(title)
+      };
+    }));
+
+  constructor() {
+    this.labsService.findSummaries().subscribe({
+      next: (labs) => {
+        this.summariesState.set(labs);
+        this.loadedState.set(true);
+      },
+      error: () => {
+        this.failedState.set(true);
+        this.loadedState.set(true);
+      }
+    });
+  }
 }

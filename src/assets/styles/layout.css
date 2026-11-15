@@ -8,5 +8,6 @@
 @import './public/navbar.css';
 @import './public/footer.css';
 @import './public/internal-page.css';
+@import './public/skeleton.css';
 
 @import './private/dashboard.css';

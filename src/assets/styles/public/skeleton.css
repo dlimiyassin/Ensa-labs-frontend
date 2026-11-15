@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Loading placeholders of the public pages: grey blocks with the size of the
+   real content, so nothing jumps when the data arrives.
+   ========================================================================== */
+
+.skeleton {
+  display: block;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #eef1f5 0%, #f7f9fb 40%, #eef1f5 80%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton--line {
+  height: 0.9rem;
+}
+
+.skeleton--title {
+  height: 1.6rem;
+  width: 40%;
+}
+
+.skeleton--media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 1rem;
+}
+
+/* On the dark key-figures band */
+.skeleton--on-dark {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.22) 40%, rgba(255, 255, 255, 0.12) 80%);
+  background-size: 200% 100%;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, LOCALE_ID, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
@@ -9,6 +9,7 @@ import { definePreset } from '@primeuix/themes';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { LabDirectoryService } from './core/services/lab-directory.service';
 
 registerLocaleData(localeFr);
 
@@ -45,6 +46,11 @@ export const appConfig: ApplicationConfig = {
     ),
 
     provideHttpClient(withInterceptors([authInterceptor])),
+
+    // Starts loading the lab list at boot (without blocking it) so menus are filled before first use.
+    provideAppInitializer(() => {
+      inject(LabDirectoryService);
+    }),
 
     providePrimeNG({
       theme: {

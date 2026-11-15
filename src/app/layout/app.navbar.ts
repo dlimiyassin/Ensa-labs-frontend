@@ -116,16 +116,26 @@ export class AppNavbar {
     this.isMobileOpen = !this.isMobileOpen;
   }
 
+  /** One entry per lab; a short status line while the list is loading or unavailable. */
+  private labSections(): NavSection[] {
+    const labs = this.labDirectory.labs();
+    if (labs.length > 0) {
+      return labs.map((lab) => ({
+        label: lab.acronym,
+        subLabel: lab.shortTitle,
+        subLinks: [{ label: lab.acronym, route: `/laboratoires/${lab.acronym}` }]
+      }));
+    }
+    const status = this.labDirectory.loaded() ? 'Aucun laboratoire disponible' : 'Chargement…';
+    return [{ label: 'status', subLabel: status }];
+  }
+
   /** Lab entries come from the backend, so a new lab appears without code changes. */
   protected readonly navItems = computed<NavItem[]>(() => [
     {
       title: 'LABORATOIRES',
       activePrefix: '/laboratoires',
-      sections: this.labDirectory.labs().map((lab) => ({
-        label: lab.acronym,
-        subLabel: lab.shortTitle,
-        subLinks: [{ label: lab.acronym, route: `/laboratoires/${lab.acronym}` }]
-      }))
+      sections: this.labSections()
     },
     ...this.staticNavItems
   ]);

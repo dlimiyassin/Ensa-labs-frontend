@@ -184,6 +184,20 @@ export interface EquipeDTO {
   members?: MemberDTO[];
 }
 
+/** Lightweight lab for menus and the home page (GET /api/labs/summary). */
+export interface LabSummaryDTO {
+  id?: string;
+  acronym?: string;
+  titleFr?: string;
+  titleEn?: string;
+  shortTitle?: string;
+  university?: string;
+  program?: string;
+  membersCount?: number;
+  /** Titles of the research axes. */
+  axes?: string[];
+}
+
 export interface LabDTO {
   id?: string;
   code?: string;

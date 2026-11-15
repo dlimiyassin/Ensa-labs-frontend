@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
-import { LabDTO } from '../models/api.models';
+import { LabDTO, LabSummaryDTO } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class LabsService {
@@ -11,6 +11,11 @@ export class LabsService {
 
   findAll(): Observable<LabDTO[]> {
     return this.http.get<LabDTO[]>(this.endpoint);
+  }
+
+  /** Acronym, names and counts only: for menus and the home page. */
+  findSummaries(): Observable<LabSummaryDTO[]> {
+    return this.http.get<LabSummaryDTO[]>(`${this.endpoint}/summary`);
   }
 
   findById(id: string): Observable<LabDTO> {
