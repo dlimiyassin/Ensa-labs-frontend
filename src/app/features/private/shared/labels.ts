@@ -6,6 +6,7 @@ import {
   CompetenceType,
   EquipmentCategory,
   MemberGrade,
+  PublicationStatus,
   PublicationType,
   RoleInLab,
   UserStatus
@@ -52,6 +53,18 @@ export const PUBLICATION_TYPE_LABELS: Record<PublicationType, string> = {
   CONFERENCE: 'Conférence',
   BOOK: 'Livre / chapitre',
   COMMUNICATION: 'Communication'
+};
+
+export const PUBLICATION_STATUS_LABELS: Record<PublicationStatus, string> = {
+  PENDING: 'En attente',
+  VALIDATED: 'Validée',
+  REJECTED: 'Rejetée'
+};
+
+export const PUBLICATION_STATUS_SEVERITY: Record<PublicationStatus, 'warn' | 'success' | 'danger'> = {
+  PENDING: 'warn',
+  VALIDATED: 'success',
+  REJECTED: 'danger'
 };
 
 export const COMPETENCE_TYPE_LABELS: Record<CompetenceType, string> = {

@@ -84,6 +84,9 @@ type CommitteeRow = FormGroup<{
           <label class="admin-field"><span>Université</span><input pInputText formControlName="university" /></label>
           <label class="admin-field admin-field--wide"><span>Intitulé (français) *</span><input pInputText formControlName="titleFr" /></label>
           <label class="admin-field admin-field--wide"><span>Intitulé (anglais) *</span><input pInputText formControlName="titleEn" /></label>
+          <label class="admin-field admin-field--wide"><span>Nom court <small>(menu du site, 40 caractères conseillés)</small></span>
+            <input pInputText formControlName="shortTitle" maxlength="60" placeholder="Ex. : Ingénierie et Innovation" />
+          </label>
           <label class="admin-field"><span>Établissement</span><input pInputText formControlName="establishment" /></label>
           <label class="admin-field"><span>Programme</span><input pInputText formControlName="program" /></label>
           <label class="admin-field"><span>Téléphone</span><input pInputText formControlName="phone" /></label>
@@ -172,6 +175,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     acronym: ['', Validators.required],
     titleFr: ['', Validators.required],
     titleEn: ['', Validators.required],
+    shortTitle: ['', Validators.maxLength(60)],
     university: [''],
     establishment: [''],
     program: [''],
@@ -222,6 +226,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       acronym: lab.acronym ?? '',
       titleFr: lab.titleFr ?? '',
       titleEn: lab.titleEn ?? '',
+      shortTitle: lab.shortTitle ?? '',
       university: lab.university ?? '',
       establishment: lab.establishment ?? '',
       program: lab.program ?? '',
@@ -272,6 +277,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       acronym: value.acronym?.trim(),
       titleFr: value.titleFr?.trim(),
       titleEn: value.titleEn?.trim(),
+      shortTitle: value.shortTitle?.trim() || undefined,
       university: value.university?.trim() || undefined,
       establishment: value.establishment?.trim() || undefined,
       program: value.program?.trim() || undefined,

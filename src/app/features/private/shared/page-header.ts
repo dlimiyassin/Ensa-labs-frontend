@@ -30,6 +30,7 @@ import { AdminScopeService } from './admin-scope.service';
           <p-select [options]="scope.labOptions()" optionLabel="value" optionValue="value" [showClear]="true"
                     placeholder="Tous les laboratoires" [ngModel]="scope.currentLab()" (ngModelChange)="scope.selectLab($event)" />
         }
+        <ng-content />
         @if (addLabel()) {
           <p-button icon="pi pi-plus" [label]="addLabel()" (onClick)="add.emit()" />
         }

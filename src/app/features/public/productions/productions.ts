@@ -98,12 +98,13 @@ export class Productions {
   protected readonly groupedCommunications = computed(() => this.groupPublications(this.filterPublications(this.production()?.communications ?? [])));
   protected readonly groupedTheses = computed(() => this.groupTheses(this.filterTheses(this.production()?.theses ?? [])));
 
+  /*
+   * Lab and tab changes always carry the tab as URL fragment ("#publications" too): the router
+   * then tries to scroll to that anchor, which does not exist here, instead of jumping back to
+   * the top of the page as it does for a navigation without fragment.
+   */
   protected selectLab(code: string): void {
-    const currentY = window.scrollY;
-    this.router.navigate(['/production', code], { fragment: this.activeTab() === 'publications' ? undefined : this.activeTab() })
-      .then(() => {
-        requestAnimationFrame(() => window.scrollTo({ top: currentY }));
-      });
+    this.router.navigate(['/production', code], { fragment: this.activeTab() });
   }
 
   protected selectTab(tabId: string): void {
@@ -112,7 +113,7 @@ export class Productions {
     this.filters.set({ year: '', type: '', author: '', venue: '', supervisor: '' });
     this.router.navigate([], {
       relativeTo: this.route,
-      fragment: nextTab === 'publications' ? undefined : nextTab,
+      fragment: nextTab,
       replaceUrl: true
     });
   }

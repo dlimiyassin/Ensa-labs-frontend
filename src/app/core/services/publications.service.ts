@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 import { PublicationDTO } from '../models/api.models';
@@ -19,6 +19,29 @@ export class PublicationsService {
 
   findByLabAcronym(labAcronym: string): Observable<PublicationDTO[]> {
     return this.http.get<PublicationDTO[]>(`${this.endpoint}/lab/${labAcronym}`);
+  }
+
+  /** Dashboard list: every record the user may see, with its review state. */
+  findForManagement(): Observable<PublicationDTO[]> {
+    return this.http.get<PublicationDTO[]>(`${this.endpoint}/manage`);
+  }
+
+  /** Possible duplicates: same DOI, or same title and year. */
+  findDuplicates(query: { doi?: string; title?: string; year?: number | null; excludeId?: string | null }): Observable<PublicationDTO[]> {
+    let params = new HttpParams();
+    if (query.doi) params = params.set('doi', query.doi);
+    if (query.title) params = params.set('title', query.title);
+    if (query.year) params = params.set('year', query.year);
+    if (query.excludeId) params = params.set('excludeId', query.excludeId);
+    return this.http.get<PublicationDTO[]>(`${this.endpoint}/duplicates`, { params });
+  }
+
+  validate(id: string, comment?: string): Observable<PublicationDTO> {
+    return this.http.post<PublicationDTO>(`${this.endpoint}/${id}/validate`, { comment: comment || null });
+  }
+
+  reject(id: string, comment: string): Observable<PublicationDTO> {
+    return this.http.post<PublicationDTO>(`${this.endpoint}/${id}/reject`, { comment });
   }
 
   create(payload: PublicationDTO): Observable<PublicationDTO> {

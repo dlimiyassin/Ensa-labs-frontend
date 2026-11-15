@@ -42,6 +42,17 @@ The backend must allow the frontend origin (`CORS_ALLOWED_ORIGINS`).
   (`AuthService.logoutAndVisitPublicSite`) is the only way from the dashboard to the public site.
 - The backend remains the source of truth for permissions.
 
+## Publication review
+
+Researchers' publications and communications are « En attente » until a reviewer approves them;
+only validated ones appear on the public Productions page.
+
+- `/private/publications`: every record the user may see (`GET /api/publications/manage`) with its
+  status; the form requires a DOI or a link for journal articles and warns about possible duplicates.
+- `/private/validation` (« À valider », directors and team leaders): pending records the user can
+  review, approved with an optional comment or rejected with a comment the author sees.
+- The dashboard home shows the number of records waiting for the user.
+
 ## Dashboard layout
 
 Every routed dashboard page follows the same template, defined once in `dashboard.css`

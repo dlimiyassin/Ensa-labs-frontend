@@ -87,6 +87,9 @@ export class DashboardHome {
       { label: 'Équipements', value: s?.equipments ?? 0, icon: 'pi pi-box', route: link('/private/ressources') },
       { label: 'Compétences', value: s?.competences ?? 0, icon: 'pi pi-star', route: link('/private/ressources') }
     ];
+    if (this.auth.hasAnyRole(['ROLE_SUPER_ADMIN', 'ROLE_LAB_DIRECTOR', 'ROLE_TEAM_LEADER'])) {
+      cards.unshift({ label: 'En attente de validation', value: s?.pendingReviews ?? 0, icon: 'pi pi-hourglass', route: '/private/validation' });
+    }
     if (!s?.labAcronym) {
       cards.unshift({ label: 'Laboratoires', value: s?.labs ?? 0, icon: 'pi pi-building', route: link('/private/laboratoires') });
     }

@@ -456,6 +456,52 @@ a.admin-stat:hover {
   color: #b91c1c;
 }
 
+.admin-info {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--blue-color) 7%, #fff);
+  color: var(--blue-color);
+  font-size: 0.88rem;
+}
+
+.admin-info i {
+  margin-top: 0.15rem;
+}
+
+/* Possible duplicate of a publication (form and review dialog). */
+.admin-warning {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.88rem;
+}
+
+.admin-warning > i {
+  margin-top: 0.15rem;
+}
+
+.admin-warning p {
+  margin: 0.2rem 0 0.35rem;
+}
+
+.admin-warning ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+/* Multi-line tooltips (status details). */
+.p-tooltip-text {
+  white-space: pre-line;
+}
+
 /* ---------- Forms ---------- */
 
 .admin-form {

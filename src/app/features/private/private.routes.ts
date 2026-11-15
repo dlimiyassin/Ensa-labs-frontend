@@ -38,6 +38,12 @@ export const PRIVATE_ROUTES: Routes = [
         loadComponent: () => import('./publications/publications-admin').then((m) => m.PublicationsAdmin)
       },
       {
+        path: 'validation',
+        title: 'À valider | ENSA Labs',
+        data: { roles: ROUTE_ROLES.PRODUCTION_EDITORS },
+        loadComponent: () => import('./validation/validation-admin').then((m) => m.ValidationAdmin)
+      },
+      {
         path: 'theses',
         title: 'Thèses | ENSA Labs',
         data: { roles: ROUTE_ROLES.PRODUCTION_EDITORS },

@@ -33,13 +33,7 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
       <div class="nav-menu" [class.open]="isMobileOpen">
         @for (item of navItems(); track item.title) {
           <div class="nav-item">
-            <div
-              class="nav-link"
-              [class.active]="isItemActive(item)"
-              appAnimate="slideLeft"
-              [appAnimateDuration]="2000"
-              [appAnimateDelay]="1000"
-            >
+            <div class="nav-link" [class.active]="isItemActive(item)">
               <p>{{ item.title }}</p>
               <span class="chevron">
                 <i class="pi pi-chevron-down text-xs!"></i>
@@ -129,7 +123,7 @@ export class AppNavbar {
       activePrefix: '/laboratoires',
       sections: this.labDirectory.labs().map((lab) => ({
         label: lab.acronym,
-        subLabel: lab.title,
+        subLabel: lab.shortTitle,
         subLinks: [{ label: lab.acronym, route: `/laboratoires/${lab.acronym}` }]
       }))
     },

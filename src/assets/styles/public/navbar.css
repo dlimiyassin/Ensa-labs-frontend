@@ -78,6 +78,7 @@
 
       &:hover .dropdown {
         display: block;
+        animation: nav-dropdown-fade 120ms ease-out;
       }
 
       &:hover .nav-link .chevron {
@@ -86,6 +87,7 @@
     }
 
     .nav-link {
+      animation: nav-dropdown-fade 200ms ease-out both;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -197,6 +199,8 @@
 
     .dropdown-label {
       padding: 8px 12px 4px;
+      white-space: normal;
+      line-height: 1.35;
       font-size: 0.7rem;
       font-weight: 600;
       color: #9ca3af;
@@ -269,5 +273,16 @@
       border: none;
       padding-left: 1rem;
     }
+  }
+}
+
+/* Menus and their dropdowns simply fade in, quickly. */
+@keyframes nav-dropdown-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }

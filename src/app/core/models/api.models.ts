@@ -1,5 +1,7 @@
 export type UserStatus = 'ACTIF' | 'EN_ATTENTE' | 'BLOQUE';
 export type PublicationType = 'JOURNAL' | 'CONFERENCE' | 'BOOK' | 'COMMUNICATION';
+/** Review state: only VALIDATED records are shown on the public website. */
+export type PublicationStatus = 'PENDING' | 'VALIDATED' | 'REJECTED';
 export type MemberGrade = 'PES' | 'MCA' | 'MCH' | 'PA' | 'OTHER';
 export type AssociationType = 'ASSOCIATED' | 'PERMENANET';
 export type RoleInLab = 'DIRECTEUR' | 'DIRECTEUR_ADJOINT' | 'MEMBER' | 'MANAGEMENT_COMMITTEE';
@@ -55,6 +57,8 @@ export interface DashboardStatsDTO {
   collaborations: number;
   equipments: number;
   competences: number;
+  /** Publications waiting for the caller's approval. */
+  pendingReviews: number;
 }
 
 export interface PasswordChangeDTO {
@@ -79,8 +83,19 @@ export interface PublicationDTO {
   pages?: string;
   labAcronym?: string;
   equipeId?: string | null;
+  /** Web page of the publication, an alternative to the DOI. */
+  link?: string;
   /** Username of the creator, read-only. */
   createdBy?: string;
+  // ----- review state, read-only, only returned by the dashboard endpoints -----
+  status?: PublicationStatus;
+  reviewComment?: string;
+  createdByName?: string;
+  validatedBy?: string;
+  validatedAt?: string;
+  submittedAt?: string;
+  /** Whether the signed-in user may approve or reject this record. */
+  canReview?: boolean;
 }
 
 export interface ThesisDTO {
@@ -174,6 +189,8 @@ export interface LabDTO {
   code?: string;
   titleFr?: string;
   titleEn?: string;
+  /** Short name for menus ("Ingénierie et Innovation"). */
+  shortTitle?: string;
   acronym?: string;
   university?: string;
   program?: string;

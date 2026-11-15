@@ -29,6 +29,7 @@ export const ADMIN_NAV_SECTIONS: readonly { title: string; items: readonly Admin
     title: 'Production scientifique',
     items: [
       { label: 'Publications', icon: 'pi pi-book', route: '/private/publications', roles: [] },
+      { label: 'À valider', icon: 'pi pi-check-square', route: '/private/validation', roles: PRODUCTION_EDITORS },
       { label: 'Thèses', icon: 'pi pi-graduation-cap', route: '/private/theses', roles: PRODUCTION_EDITORS }
     ]
   },

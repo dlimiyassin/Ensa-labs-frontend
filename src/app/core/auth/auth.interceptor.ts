@@ -5,7 +5,7 @@ import { API_BASE_URL } from '../api-config';
 import { AuthService, SKIP_AUTH } from './auth.service';
 
 /** GET endpoints that are not public and therefore need the access token. */
-const PRIVATE_READ_PREFIXES = ['/api/account', '/api/users', '/api/roles'];
+const PRIVATE_READ_PREFIXES = ['/api/account', '/api/users', '/api/roles', '/api/publications/manage', '/api/publications/duplicates'];
 
 /**
  * Sends the access token only where the backend requires it (writes and private reads),
