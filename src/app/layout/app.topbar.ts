@@ -14,6 +14,6 @@ import { Component } from '@angular/core';
     `
 })
 export class AppTopbar {
-    text = "Journée de Présentation des Projets de Recherche du Laboratoire – 30 mai 2026";
-    items = Array(10);
+    text = "Les inscriptions administratives en formation doctorale sont prolongées jusqu’au mercredi 28 octobre 2026.";
+    items = Array(5);
 }
