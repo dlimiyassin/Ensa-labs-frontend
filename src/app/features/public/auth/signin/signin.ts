@@ -35,7 +35,12 @@ export class Signin {
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal(false);
-  readonly testProfiles = signal<TestProfile[]>([]);
+  readonly testProfiles = signal<TestProfile[]>([
+    { id: 'super-admin', label: 'Super administrateur' },
+    { id: 'lab-director', label: 'Directeur de laboratoire' },
+    { id: 'team-leader', label: 'Responsable d’équipe' },
+    { id: 'researcher', label: 'Chercheur' }
+  ]);
   readonly isLoadingTestCredentials = signal(false);
   readonly testProfileError = signal<string | null>(null);
 
@@ -48,8 +53,10 @@ export class Signin {
     this.http.get<TestProfile[]>(this.testProfilesUrl)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (profiles) => this.testProfiles.set(profiles),
-        error: () => this.testProfiles.set([])
+        next: (profiles) => {
+          if (profiles.length) this.testProfiles.set(profiles);
+        },
+        error: () => {}
       });
   }
 
@@ -74,7 +81,11 @@ export class Signin {
           this.showPassword.set(false);
           this.errorMessage.set(null);
         },
-        error: () => this.testProfileError.set('Impossible de récupérer ce profil de test.')
+        error: (error: HttpErrorResponse) => this.testProfileError.set(
+          error.status === 401 || error.status === 404
+            ? 'Ouvrez le lien privé de test pour remplir les champs.'
+            : 'Impossible de récupérer ce profil de test.'
+        )
       });
   }
 

@@ -9,25 +9,23 @@
       <p>Connectez-vous pour gérer les laboratoires, équipes et productions scientifiques.</p>
     </div>
 
-    @if (testProfiles().length > 0) {
-      <div class="test-profile-picker">
-        <label for="test-profile">Profil de test</label>
-        <select id="test-profile" #testProfileSelect aria-describedby="test-profile-help"
-                [disabled]="isLoadingTestCredentials() || isSubmitting()"
-                (change)="selectTestProfile(testProfileSelect)">
-          <option value="" disabled selected>
-            {{ isLoadingTestCredentials() ? 'Chargement…' : 'Choisir un profil de test' }}
-          </option>
-          @for (profile of testProfiles(); track profile.id) {
-            <option [value]="profile.id">{{ profile.label }}</option>
-          }
-        </select>
-        <small id="test-profile-help">Ce menu sera retiré à la fin de la phase de test.</small>
-        @if (testProfileError()) {
-          <small class="field-error" role="alert">{{ testProfileError() }}</small>
+    <div class="test-profile-picker">
+      <label for="test-profile">Profil de test</label>
+      <select id="test-profile" #testProfileSelect aria-describedby="test-profile-help"
+              [disabled]="isLoadingTestCredentials() || isSubmitting()"
+              (change)="selectTestProfile(testProfileSelect)">
+        <option value="" disabled selected>
+          {{ isLoadingTestCredentials() ? 'Chargement…' : 'Choisir un profil de test' }}
+        </option>
+        @for (profile of testProfiles(); track profile.id) {
+          <option [value]="profile.id">{{ profile.label }}</option>
         }
-      </div>
-    }
+      </select>
+      <small id="test-profile-help">Ce menu sera retiré à la fin de la phase de test.</small>
+      @if (testProfileError()) {
+        <small class="field-error" role="alert">{{ testProfileError() }}</small>
+      }
+    </div>
 
     <label>
       Adresse e-mail ou nom d’utilisateur
