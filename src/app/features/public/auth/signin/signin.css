@@ -45,7 +45,8 @@
   color: #1e293b;
 }
 
-.signin-card input {
+.signin-card input,
+.signin-card select {
   width: 100%;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -53,9 +54,33 @@
   font-weight: 400;
 }
 
-.signin-card input:focus {
+.signin-card input:focus,
+.signin-card select:focus {
   outline: 2px solid color-mix(in srgb, var(--blue-color) 45%, transparent);
   border-color: var(--blue-color);
+}
+
+.test-profile-picker {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.test-profile-picker select {
+  background: #fff;
+  color: #1e293b;
+}
+
+.test-profile-picker select:disabled {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+#test-profile-help {
+  color: #475569;
 }
 
 .password-field {

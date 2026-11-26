@@ -1,5 +1,5 @@
-/** Production settings. Point apiBaseUrl to the deployed backend (no trailing slash). */
+/** Production serves the frontend and API from the same origin. */
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://localhost:8080'
+  apiBaseUrl: window.location.origin
 };

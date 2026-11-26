@@ -9,11 +9,31 @@
       <p>Connectez-vous pour gérer les laboratoires, équipes et productions scientifiques.</p>
     </div>
 
+    @if (testProfiles().length > 0) {
+      <div class="test-profile-picker">
+        <label for="test-profile">Profil de test</label>
+        <select id="test-profile" #testProfileSelect aria-describedby="test-profile-help"
+                [disabled]="isLoadingTestCredentials() || isSubmitting()"
+                (change)="selectTestProfile(testProfileSelect)">
+          <option value="" disabled selected>
+            {{ isLoadingTestCredentials() ? 'Chargement…' : 'Choisir un profil de test' }}
+          </option>
+          @for (profile of testProfiles(); track profile.id) {
+            <option [value]="profile.id">{{ profile.label }}</option>
+          }
+        </select>
+        <small id="test-profile-help">Ce menu sera retiré à la fin de la phase de test.</small>
+        @if (testProfileError()) {
+          <small class="field-error" role="alert">{{ testProfileError() }}</small>
+        }
+      </div>
+    }
+
     <label>
-      Nom d'utilisateur
-      <input type="text" formControlName="username" autocomplete="username" />
+      Adresse e-mail ou nom d’utilisateur
+      <input type="text" formControlName="username" autocomplete="username" autocapitalize="none" />
       @if (signinForm.controls.username.touched && signinForm.controls.username.invalid) {
-        <small class="field-error">Le nom d'utilisateur est obligatoire.</small>
+        <small class="field-error">Saisissez votre adresse e-mail ou votre nom d’utilisateur.</small>
       }
     </label>
 
@@ -35,7 +55,8 @@
       <p class="error" role="alert">{{ errorMessage() }}</p>
     }
 
-    <button type="submit" class="signin-submit" [disabled]="isSubmitting()">
+    <button type="submit" class="signin-submit"
+            [disabled]="isSubmitting() || isLoadingTestCredentials()">
       {{ isSubmitting() ? 'Connexion...' : 'Se connecter' }}
     </button>
 
