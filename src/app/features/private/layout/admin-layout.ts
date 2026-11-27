@@ -72,9 +72,6 @@ import { ADMIN_NAV_SECTIONS } from './admin-nav';
         </header>
 
         <main class="admin-content">
-          @if (auth.isReadOnlyTestProfile()) {
-            <p class="admin-info">Profil de démonstration en lecture seule.</p>
-          }
           <router-outlet />
         </main>
       </div>
