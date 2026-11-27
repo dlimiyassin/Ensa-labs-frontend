@@ -1,12 +1,25 @@
+
 <section class="signin-page">
-  <form class="signin-card" [formGroup]="signinForm" (ngSubmit)="submit()" novalidate>
-    <a routerLink="/" class="signin-card__logo" aria-label="Retour au site">
+  <form
+    class="signin-card"
+    [formGroup]="signinForm"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <a
+      routerLink="/"
+      class="signin-card__logo"
+      aria-label="Retour au site"
+    >
       <img src="images/logo.png" alt="ENSA Labs" />
     </a>
 
     <div>
       <h1>Espace de gestion</h1>
-      <p>Connectez-vous pour gérer les laboratoires, équipes et productions scientifiques.</p>
+      <p>
+        Connectez-vous pour gérer les laboratoires,
+        équipes et productions scientifiques.
+      </p>
     </div>
 
     @if (testProfiles().length) {
@@ -29,6 +42,31 @@
       </div>
     }
 
+    <!-- Sélecteur de comptes -->
+    <label>
+      Sélectionner un compte
+
+      <select
+        class="account-select"
+        #accountSelect
+        (change)="selectAccount(accountSelect.value)"
+        [disabled]="isSubmitting()"
+      >
+        <option value="">Choisir un compte...</option>
+
+        @for (group of accountGroups; track group.label) {
+          <optgroup [label]="group.label">
+            @for (account of group.accounts; track account.username) {
+              <option [value]="account.username">
+                {{ account.username }}
+              </option>
+            }
+          </optgroup>
+        }
+      </select>
+    </label>
+
+    <!-- Nom d'utilisateur -->
     <label>
       Adresse e-mail ou nom d’utilisateur
       <input type="text" formControlName="username" autocomplete="username" autocapitalize="none" />
@@ -37,29 +75,62 @@
       }
     </label>
 
+    <!-- Mot de passe -->
     <label>
       Mot de passe
+
       <span class="password-field">
-        <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" />
-        <button type="button" class="password-toggle" (click)="togglePassword()"
-                [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
-          <i class="pi" [class.pi-eye]="!showPassword()" [class.pi-eye-slash]="showPassword()"></i>
+        <input
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+
+        <button
+          type="button"
+          class="password-toggle"
+          (click)="togglePassword()"
+          [attr.aria-label]="
+            showPassword()
+              ? 'Masquer le mot de passe'
+              : 'Afficher le mot de passe'
+          "
+        >
+          <i
+            class="pi"
+            [class.pi-eye]="!showPassword()"
+            [class.pi-eye-slash]="showPassword()"
+          ></i>
         </button>
       </span>
-      @if (signinForm.controls.password.touched && signinForm.controls.password.invalid) {
-        <small class="field-error">Le mot de passe est obligatoire (4 caractères minimum).</small>
+
+      @if (
+        signinForm.controls.password.touched &&
+        signinForm.controls.password.invalid
+      ) {
+        <small class="field-error">
+          Le mot de passe est obligatoire
+          (4 caractères minimum).
+        </small>
       }
     </label>
 
+    <!-- Message d'erreur -->
     @if (errorMessage()) {
-      <p class="error" role="alert">{{ errorMessage() }}</p>
+      <p class="error" role="alert">
+        {{ errorMessage() }}
+      </p>
     }
 
+    <!-- Connexion -->
     <button type="submit" class="signin-submit"
             [disabled]="isSubmitting() || isLoadingTestCredentials()">
       {{ isSubmitting() ? 'Connexion...' : 'Se connecter' }}
     </button>
 
-    <a routerLink="/" class="signin-back"><i class="pi pi-arrow-left"></i> Retour au site public</a>
+    <a routerLink="/" class="signin-back">
+      <i class="pi pi-arrow-left"></i>
+      Retour au site public
+    </a>
   </form>
 </section>

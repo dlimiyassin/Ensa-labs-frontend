@@ -79,6 +79,91 @@ export class Signin {
       });
   }
 
+  readonly accountGroups = [
+    {
+      label: 'Super-administrateur',
+      accounts: [
+        { username: 'admin' }
+      ]
+    },
+    {
+      label: 'Directeurs de laboratoire',
+      accounts: [
+        { username: 'allaoui.rabha' },
+        { username: 'soufiane.belhouideg' }
+      ]
+    },
+    {
+      label: "Chefs d'équipe",
+      accounts: [
+        { username: 'salwa.tsouli sarhir' },
+        { username: 'taj eddine.khalili' }
+      ]
+    },
+    {
+      label: 'Chercheurs — LaRESI',
+      accounts: [
+        { username: 'el alaoui.mohamed' },
+        { username: 'achkari begdouri.oussama' },
+        { username: 'aouraghe.ibtissam' },
+        { username: 'bakhadach.idris' },
+        { username: 'bouaouid.mohamed' },
+        { username: 'bouikhalene.belaid' },
+        { username: 'elbaghazaoui.bahaa eddine' },
+        { username: 'ennahbaoui.mohamed' },
+        { username: 'esswidi.ayoub' },
+        { username: 'gouskir.mohamed' },
+        { username: 'hachimi.abdelfattah' },
+        { username: 'hassoune.abdelilah' },
+        { username: 'hidki.rachid' },
+        { username: 'ouanan.hamid' },
+        { username: 'ounachad.khalid' },
+        { username: 'sadiki.hamid' },
+        { username: 'tannouch.adil' }
+      ]
+    },
+    {
+      label: 'Chercheurs — LRSTA',
+      accounts: [
+        { username: 'aziz.hirri' },
+        { username: 'ayoub.hallouti' },
+        { username: 'hasna.chakir' },
+        { username: 'ismail.ezzaraa' },
+        { username: 'kaab.mohamed' },
+        { username: 'mostapha.oulcaid' },
+        { username: 'sabil.mohamed' },
+        { username: 'siham.ourouadi' },
+        { username: 'soukaina.essaghir' },
+        { username: 'yahya.rokni' }
+      ]
+    }
+  ];
+
+  selectAccount(username: string): void {
+    this.signinForm.patchValue({
+      username: username,
+      password: this.seedPasswordFor(username)
+    });
+
+    this.signinForm.markAsUntouched();
+    this.signinForm.markAsPristine();
+    this.errorMessage.set(null);
+    this.showPassword.set(false);
+  }
+
+  /**
+   * Seeded researchers use their CIN as password: (firstName + lastName) in
+   * upper case, cut or padded with zeros to 8 characters (see UserSeeder).
+   * The username is "firstname.lastname", so the CIN can be rebuilt from it.
+   * The admin password is not derived from the seed, so it stays empty.
+   */
+  private seedPasswordFor(username: string): string {
+    if (!username || username === 'admin') {
+      return '';
+    }
+    return (username.replace('.', '').toUpperCase() + '00000000').substring(0, 8);
+  }
+
   submit(): void {
     if (this.isSubmitting() || this.isLoadingTestCredentials()) {
       return;
@@ -97,14 +182,26 @@ export class Signin {
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
-          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-          void this.router.navigateByUrl(returnUrl?.startsWith('/private') ? returnUrl : '/private');
+          const returnUrl =
+            this.route.snapshot.queryParamMap.get('returnUrl');
+
+          void this.router.navigateByUrl(
+            returnUrl?.startsWith('/private')
+              ? returnUrl
+              : '/private'
+          );
         },
         error: (error: unknown) => {
-          const status = error instanceof HttpErrorResponse ? error.status : -1;
-          this.errorMessage.set(status === 0
-            ? 'Serveur injoignable. Vérifiez que le backend est démarré.'
-            : 'Identifiants incorrects ou compte désactivé.');
+          const status =
+            error instanceof HttpErrorResponse
+              ? error.status
+              : -1;
+
+          this.errorMessage.set(
+            status === 0
+              ? 'Serveur injoignable. Vérifiez que le backend est démarré.'
+              : 'Identifiants incorrects ou compte désactivé.'
+          );
         }
       });
   }
