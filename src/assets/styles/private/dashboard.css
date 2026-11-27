@@ -401,6 +401,24 @@ a.admin-stat:hover {
   white-space: normal;
 }
 
+.publication-sources {
+  white-space: nowrap;
+}
+
+.publication-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-right: .75rem;
+  color: var(--p-primary-color, #1d4ed8);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.publication-sources a:hover {
+  text-decoration: underline;
+}
+
 .admin-actions {
   white-space: nowrap;
   text-align: right;

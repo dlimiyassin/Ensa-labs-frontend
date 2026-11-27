@@ -54,6 +54,32 @@
   transition: transform 220ms ease, background 220ms ease;
 }
 
+.publication-row {
+  display: grid;
+  gap: .35rem;
+}
+
+.publication-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  font-size: .9rem;
+}
+
+.publication-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--blue-color);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.publication-sources a:hover {
+  text-decoration: underline;
+}
+
 .publication-row:hover {
   transform: translateY(-2px);
   background: color-mix(in srgb, var(--blue-color) 3%, #fff);

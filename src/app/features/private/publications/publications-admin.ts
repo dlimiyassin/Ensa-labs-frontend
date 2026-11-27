@@ -14,6 +14,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { EquipeDTO, PublicationDTO, PublicationStatus } from '../../../core/models/api.models';
 import { EquipesService } from '../../../core/services/equipes.service';
 import { PublicationsService } from '../../../core/services/publications.service';
+import { doiLabel, doiUrl, publicationLink } from '../../../core/utils/publication-links';
 import { AdminCrudPage } from '../shared/admin-crud-page';
 import { matchesSearch, splitLines } from '../shared/admin-utils';
 import {
@@ -60,6 +61,7 @@ const STATUS_FILTER_OPTIONS = [
             <th pSortableColumn="type">Type <p-sortIcon field="type" /></th>
             <th pSortableColumn="publicationYear">Année <p-sortIcon field="publicationYear" /></th>
             <th>Support</th>
+            <th>DOI / Lien</th>
             <th pSortableColumn="labAcronym">Labo <p-sortIcon field="labAcronym" /></th>
             <th pSortableColumn="status">Statut <p-sortIcon field="status" /></th>
             <th style="width: 7rem"></th>
@@ -74,6 +76,21 @@ const STATUS_FILTER_OPTIONS = [
             <td><p-tag [value]="typeLabels[publication.type] || publication.type" [severity]="publication.type === 'COMMUNICATION' ? 'warn' : 'info'" /></td>
             <td>{{ publication.publicationYear || '—' }}</td>
             <td class="admin-cell-wrap">{{ publication.journal || publication.conference || '—' }}</td>
+            <td class="admin-cell-wrap publication-sources">
+              @if (doiUrl(publication.doi); as doiHref) {
+                <a [href]="doiHref" target="_blank" rel="noopener noreferrer" [pTooltip]="publication.doi">
+                  <i class="pi pi-external-link"></i> {{ doiLabel(publication.doi) ? 'DOI' : 'Source' }}
+                </a>
+              }
+              @if (publicationLink(publication); as linkHref) {
+                <a [href]="linkHref" target="_blank" rel="noopener noreferrer" [pTooltip]="linkHref">
+                  <i class="pi pi-link"></i> Lien
+                </a>
+              }
+              @if (!doiUrl(publication.doi) && !publicationLink(publication)) {
+                <span class="admin-muted">—</span>
+              }
+            </td>
             <td>{{ publication.labAcronym }}</td>
             <td>
               <p-tag [value]="statusLabel(publication.status)" [severity]="statusSeverity(publication.status)"
@@ -90,7 +107,7 @@ const STATUS_FILTER_OPTIONS = [
           </tr>
         </ng-template>
         <ng-template #emptymessage>
-          <tr><td colspan="7" class="admin-empty">Aucune publication.</td></tr>
+          <tr><td colspan="8" class="admin-empty">Aucune publication.</td></tr>
         </ng-template>
       </p-table>
     </section>
@@ -161,6 +178,9 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
 
   protected readonly typeOptions = PUBLICATION_TYPE_OPTIONS;
   protected readonly typeLabels: Record<string, string> = PUBLICATION_TYPE_LABELS;
+  protected readonly doiUrl = doiUrl;
+  protected readonly doiLabel = doiLabel;
+  protected readonly publicationLink = publicationLink;
   protected readonly statusOptions = STATUS_FILTER_OPTIONS;
   protected readonly statusFilter = signal<PublicationStatus | null>(null);
   protected readonly duplicates = signal<PublicationDTO[]>([]);

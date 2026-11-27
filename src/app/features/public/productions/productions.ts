@@ -7,6 +7,7 @@ import { PageHeroComponent } from '../../../shared/components/page-hero/page-her
 import { LabsService } from '../../../core/services/labs.service';
 import { ProductionsService } from '../../../core/services/productions.service';
 import { LabDTO, ProductionDTO, PublicationDTO, ThesisDTO } from '../../../core/models/api.models';
+import { doiLabel, doiUrl, publicationLink } from '../../../core/utils/publication-links';
 import { TabsComponent, TabItem } from '../../../shared/components/public/tabs/tabs';
 import { FilterBarComponent, FilterField } from '../../../shared/components/public/filter-bar/filter-bar';
 import { EmptyStateComponent } from '../../../shared/components/public/empty-state/empty-state';
@@ -121,6 +122,10 @@ export class Productions {
   protected updateFilter(event: { key: string; value: string }): void {
     this.filters.update((current) => ({ ...current, [event.key]: event.value }));
   }
+
+  protected readonly doiUrl = doiUrl;
+  protected readonly doiLabel = doiLabel;
+  protected readonly publicationLink = publicationLink;
 
   protected publicationLine(item: PublicationDTO): string {
     const authors = (item.authors ?? []).join(', ');
