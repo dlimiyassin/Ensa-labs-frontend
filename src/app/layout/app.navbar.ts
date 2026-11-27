@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AnimateDirective } from '../shared/animations/animate.directive';
 import { LayoutViewportService } from './service/layout-viewport.service';
@@ -16,13 +16,16 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
       [class.is-transparent]="isNavbarTransparent()"
       [class.is-solid]="isNavbarSolid()"
     >
-      <button class="mobile-toggle" (click)="toggleMenu()">
-        <i class="pi pi-bars"></i>
+      <button type="button" class="mobile-toggle" aria-label="Menu de navigation"
+              aria-controls="public-nav-menu" [attr.aria-expanded]="isMobileOpen()"
+              (click)="toggleMenu()">
+        <i class="pi pi-bars" aria-hidden="true"></i>
       </button>
 
       <a
         class="layout-navbar-logo-container"
         routerLink="/"
+        (click)="closeMobileMenu()"
         appAnimate="zoomIn"
         [appAnimateDuration]="2000"
         [appAnimateDelay]="200"
@@ -30,21 +33,33 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
         <img src="images/logo.png" alt="Logo" class="logo-img" />
       </a>
 
-      <div class="nav-menu" [class.open]="isMobileOpen">
+      <div id="public-nav-menu" class="nav-menu" [class.open]="isMobileOpen()">
         @for (item of navItems(); track item.title) {
-          <div class="nav-item">
-            <div class="nav-link" [class.active]="isItemActive(item)">
+          @let expanded = expandedMobileItem() === item.title;
+          @let dropdownId = 'public-nav-dropdown-' + $index;
+          <div class="nav-item" [class.is-expanded]="expanded">
+            <div class="nav-link desktop-nav-link" [class.active]="isItemActive(item)">
               <p>{{ item.title }}</p>
               <span class="chevron">
                 <i class="pi pi-chevron-down text-xs!"></i>
               </span>
             </div>
 
-            <div class="dropdown">
+            <button type="button" class="nav-link mobile-nav-link" [class.active]="isItemActive(item)"
+                    [attr.aria-expanded]="expanded" [attr.aria-controls]="dropdownId"
+                    (click)="toggleMobileItem(item.title)">
+              <span>{{ item.title }}</span>
+              <span class="chevron" aria-hidden="true">
+                <i class="pi pi-chevron-down text-xs!"></i>
+              </span>
+            </button>
+
+            <div class="dropdown" [id]="dropdownId">
               @for (section of item.sections; track section.label) {
                 @if (section.links) {
                   @for (link of section.links; track link.label) {
-                    <a [routerLink]="link.route" [fragment]="link.fragment" [style.fontWeight]="link.bold ? '500' : 'normal'">
+                    <a [routerLink]="link.route" [fragment]="link.fragment"
+                       [style.fontWeight]="link.bold ? '500' : 'normal'" (click)="closeMobileMenu()">
                       {{ link.label }}
                     </a>
                   }
@@ -59,7 +74,7 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
                 @if (section.subLinks) {
                   <div class="dropdown-sub">
                     @for (link of section.subLinks; track link.label) {
-                      <a [routerLink]="link.route" [fragment]="link.fragment">
+                      <a [routerLink]="link.route" [fragment]="link.fragment" (click)="closeMobileMenu()">
                         {{ link.label }}
                       </a>
                     }
@@ -80,7 +95,8 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
   `
 })
 export class AppNavbar {
-  isMobileOpen = false;
+  protected readonly isMobileOpen = signal(false);
+  protected readonly expandedMobileItem = signal<string | null>(null);
 
   private readonly router = inject(Router);
   private readonly layoutViewport = inject(LayoutViewportService);
@@ -112,8 +128,21 @@ export class AppNavbar {
     );
   }
 
-  toggleMenu() {
-    this.isMobileOpen = !this.isMobileOpen;
+  protected toggleMenu(): void {
+    if (this.isMobileOpen()) {
+      this.closeMobileMenu();
+    } else {
+      this.isMobileOpen.set(true);
+    }
+  }
+
+  protected toggleMobileItem(title: string): void {
+    this.expandedMobileItem.update((expanded) => expanded === title ? null : title);
+  }
+
+  protected closeMobileMenu(): void {
+    this.isMobileOpen.set(false);
+    this.expandedMobileItem.set(null);
   }
 
   /** One entry per lab; a short status line while the list is loading or unavailable. */

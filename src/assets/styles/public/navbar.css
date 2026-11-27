@@ -76,13 +76,15 @@
     .nav-item {
       position: relative;
 
-      &:hover .dropdown {
-        display: block;
-        animation: nav-dropdown-fade 120ms ease-out;
-      }
+      @media (width > 1024px) {
+        &:hover .dropdown {
+          display: block;
+          animation: nav-dropdown-fade 120ms ease-out;
+        }
 
-      &:hover .nav-link .chevron {
-        transform: rotate(180deg);
+        &:hover .nav-link .chevron {
+          transform: rotate(180deg);
+        }
       }
     }
 
@@ -145,6 +147,10 @@
       &.active .chevron {
         opacity: 1;
       }
+    }
+
+    .mobile-nav-link {
+      display: none;
     }
   }
 
@@ -231,6 +237,7 @@
   @media (max-width: 1024px) {
     .mobile-toggle {
       display: block;
+      touch-action: manipulation;
     }
 
     .nav-menu {
@@ -242,9 +249,20 @@
       flex-direction: column;
       align-items: flex-start;
       padding: 1rem;
-      display: none;
       border-top: 1px solid #e5e7eb;
       margin-inline-start: 0rem;
+      max-height: calc(100vh - 7rem);
+      max-height: calc(100dvh - 7rem);
+      overflow-y: auto;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-0.75rem);
+      transition: transform 180ms ease, opacity 180ms ease, visibility 0s linear 180ms;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
 
     &.is-on-hero.is-transparent .nav-menu {
@@ -253,17 +271,43 @@
     }
 
     .nav-menu.open {
-      display: flex;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition-delay: 0s;
     }
 
     .nav-item {
       width: 100%;
     }
 
-    .nav-link {
+    .nav-menu .desktop-nav-link {
+      display: none;
+    }
+
+    .nav-menu .mobile-nav-link {
+      display: flex;
       width: 100%;
       height: auto;
       padding: 0.75rem 0;
+      text-align: start;
+      touch-action: manipulation;
+    }
+
+    .mobile-nav-link.active {
+      color: var(--blue-color);
+    }
+
+    .nav-item.is-expanded {
+      .dropdown {
+        display: block;
+        animation: nav-dropdown-fade 120ms ease-out;
+      }
+
+      .mobile-nav-link .chevron {
+        transform: rotate(180deg);
+      }
     }
 
     .dropdown {
