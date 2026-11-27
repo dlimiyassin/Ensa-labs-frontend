@@ -32,14 +32,14 @@ import { ADMIN_NAV_SECTIONS } from './admin-nav';
             @for (item of section.items; track item.route) {
               <a [routerLink]="item.route" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: item.route === '/private' }"
                  class="admin-sidebar__link">
-                <i [class]="item.icon"></i>
+                <i [class]="item.icon" aria-hidden="true"></i>
                 <span>{{ item.label }}</span>
               </a>
             }
           }
         </nav>
         <button type="button" class="admin-sidebar__public" (click)="visitPublicSite()">
-          <i class="pi pi-external-link"></i> Se déconnecter et visiter le site
+          <i class="pi pi-external-link" aria-hidden="true"></i> Se déconnecter et visiter le site
         </button>
       </aside>
 
@@ -72,6 +72,9 @@ import { ADMIN_NAV_SECTIONS } from './admin-nav';
         </header>
 
         <main class="admin-content">
+          @if (auth.isReadOnlyTestProfile()) {
+            <p class="admin-info">Profil de démonstration en lecture seule.</p>
+          }
           <router-outlet />
         </main>
       </div>

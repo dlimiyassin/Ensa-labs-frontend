@@ -13,4 +13,5 @@ export class PageHeroComponent {
   readonly title = input.required<string>();
   readonly subtitle = input<string | undefined>();
   readonly image = input.required<string>();
+  readonly mobileImage = input<string>();
 }

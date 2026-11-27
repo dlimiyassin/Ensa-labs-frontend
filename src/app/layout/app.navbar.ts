@@ -25,7 +25,7 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
       <a
         class="layout-navbar-logo-container"
         routerLink="/"
-        (click)="closeMobileMenu()"
+        (click)="closeMenus()"
         appAnimate="zoomIn"
         [appAnimateDuration]="2000"
         [appAnimateDelay]="200"
@@ -36,14 +36,21 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
       <div id="public-nav-menu" class="nav-menu" [class.open]="isMobileOpen()">
         @for (item of navItems(); track item.title) {
           @let expanded = expandedMobileItem() === item.title;
+          @let desktopExpanded = openDesktopItem() === item.title;
           @let dropdownId = 'public-nav-dropdown-' + $index;
-          <div class="nav-item" [class.is-expanded]="expanded">
-            <div class="nav-link desktop-nav-link" [class.active]="isItemActive(item)">
-              <p>{{ item.title }}</p>
-              <span class="chevron">
+          <div class="nav-item" [class.is-expanded]="expanded" [class.is-desktop-expanded]="desktopExpanded"
+               (pointerenter)="hoverDesktopItem($event, item.title)"
+               (pointerleave)="leaveDesktopItem(item.title)"
+               (focusout)="onItemFocusOut($event, item.title)"
+               (keydown.escape)="closeDesktopFromKeyboard($event, desktopButton, item.title)">
+            <button #desktopButton type="button" class="nav-link desktop-nav-link"
+                    [class.active]="isItemActive(item)" [attr.aria-expanded]="desktopExpanded"
+                    [attr.aria-controls]="dropdownId" (click)="toggleDesktopItem(item.title)">
+              <span class="nav-title">{{ item.title }}</span>
+              <span class="chevron" aria-hidden="true">
                 <i class="pi pi-chevron-down text-xs!"></i>
               </span>
-            </div>
+            </button>
 
             <button type="button" class="nav-link mobile-nav-link" [class.active]="isItemActive(item)"
                     [attr.aria-expanded]="expanded" [attr.aria-controls]="dropdownId"
@@ -59,7 +66,7 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
                 @if (section.links) {
                   @for (link of section.links; track link.label) {
                     <a [routerLink]="link.route" [fragment]="link.fragment"
-                       [style.fontWeight]="link.bold ? '500' : 'normal'" (click)="closeMobileMenu()">
+                       [style.fontWeight]="link.bold ? '500' : 'normal'" (click)="closeMenus()">
                       {{ link.label }}
                     </a>
                   }
@@ -74,7 +81,7 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
                 @if (section.subLinks) {
                   <div class="dropdown-sub">
                     @for (link of section.subLinks; track link.label) {
-                      <a [routerLink]="link.route" [fragment]="link.fragment" (click)="closeMobileMenu()">
+                      <a [routerLink]="link.route" [fragment]="link.fragment" (click)="closeMenus()">
                         {{ link.label }}
                       </a>
                     }
@@ -97,6 +104,9 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
 export class AppNavbar {
   protected readonly isMobileOpen = signal(false);
   protected readonly expandedMobileItem = signal<string | null>(null);
+  private readonly hoveredDesktopItem = signal<string | null>(null);
+  private readonly expandedDesktopItem = signal<string | null>(null);
+  protected readonly openDesktopItem = computed(() => this.expandedDesktopItem() ?? this.hoveredDesktopItem());
 
   private readonly router = inject(Router);
   private readonly layoutViewport = inject(LayoutViewportService);
@@ -140,7 +150,43 @@ export class AppNavbar {
     this.expandedMobileItem.update((expanded) => expanded === title ? null : title);
   }
 
-  protected closeMobileMenu(): void {
+  protected closeMenus(): void {
+    this.closeMobileMenu();
+    this.expandedDesktopItem.set(null);
+    this.hoveredDesktopItem.set(null);
+  }
+
+  protected hoverDesktopItem(event: PointerEvent, title: string): void {
+    if (event.pointerType === 'mouse') {
+      this.hoveredDesktopItem.set(title);
+    }
+  }
+
+  protected leaveDesktopItem(title: string): void {
+    if (this.hoveredDesktopItem() === title) this.hoveredDesktopItem.set(null);
+  }
+
+  protected toggleDesktopItem(title: string): void {
+    this.leaveDesktopItem(title);
+    this.expandedDesktopItem.update((item) => item === title ? null : title);
+  }
+
+  protected onItemFocusOut(event: FocusEvent, title: string): void {
+    const item = event.currentTarget as HTMLElement;
+    if (!item.contains(event.relatedTarget as Node | null) && this.expandedDesktopItem() === title) {
+      this.expandedDesktopItem.set(null);
+    }
+  }
+
+  protected closeDesktopFromKeyboard(event: Event, button: HTMLButtonElement, title: string): void {
+    if (this.openDesktopItem() !== title || !button.getClientRects().length) return;
+    event.preventDefault();
+    this.leaveDesktopItem(title);
+    this.expandedDesktopItem.set(null);
+    button.focus();
+  }
+
+  private closeMobileMenu(): void {
     this.isMobileOpen.set(false);
     this.expandedMobileItem.set(null);
   }

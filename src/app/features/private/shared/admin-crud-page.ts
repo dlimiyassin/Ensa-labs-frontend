@@ -60,6 +60,7 @@ export abstract class AdminCrudPage<T extends { id?: string }> {
 
   /** Runs a create / update request and refreshes the list on success. */
   protected persist(request: Observable<unknown>, successMessage: string): void {
+    if (!this.scope.canWrite()) return;
     this.saving.set(true);
     request.subscribe({
       next: () => {
@@ -76,6 +77,7 @@ export abstract class AdminCrudPage<T extends { id?: string }> {
   }
 
   protected askDelete(label: string, request: () => Observable<void>): void {
+    if (!this.scope.canWrite()) return;
     this.confirmation.confirm({
       header: 'Confirmer la suppression',
       message: `Supprimer « ${label} » ? Cette action est définitive.`,

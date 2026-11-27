@@ -81,10 +81,10 @@ const STATUS_FILTER_OPTIONS = [
             </td>
             <td class="admin-actions">
               @if (scope.canEditPublication(publication)) {
-                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(publication)" />
+                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier la publication" (onClick)="openEdit(publication)" />
               }
               @if (scope.canDeletePublication(publication)) {
-                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(publication)" />
+                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer la publication" (onClick)="remove(publication)" />
               }
             </td>
           </tr>
@@ -147,7 +147,7 @@ const STATUS_FILTER_OPTIONS = [
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button [label]="needsReview() ? 'Soumettre' : 'Enregistrer'" icon="pi pi-check" (onClick)="save()" [loading]="saving()"
+        <p-button [label]="needsReview() ? 'Soumettre' : 'Enregistrer'" [ariaLabel]="needsReview() ? 'Soumettre' : 'Enregistrer'" icon="pi pi-check" (onClick)="save()" [loading]="saving()"
                   [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>

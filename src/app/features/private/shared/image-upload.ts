@@ -18,10 +18,10 @@ import { apiErrorMessage } from './admin-utils';
       </div>
       <div class="image-upload__actions">
         <input #fileInput type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="onFileSelected(fileInput)" />
-        <p-button size="small" [outlined]="true" icon="pi pi-upload" [label]="path() ? 'Remplacer' : 'Choisir une image'"
+        <p-button size="small" [outlined]="true" icon="pi pi-upload" [label]="path() ? 'Remplacer' : 'Choisir une image'" [ariaLabel]="path() ? 'Remplacer' : 'Choisir une image'"
                   [loading]="uploading()" (onClick)="fileInput.click()" />
         @if (path()) {
-          <p-button size="small" [text]="true" severity="danger" icon="pi pi-times" label="Retirer" (onClick)="path.set(null)" />
+          <p-button size="small" [text]="true" severity="danger" icon="pi pi-times" label="Retirer" ariaLabel="Retirer" (onClick)="path.set(null)" />
         }
         <small class="image-upload__hint">JPEG, PNG ou WEBP, 5 Mo maximum.</small>
         @if (error()) {

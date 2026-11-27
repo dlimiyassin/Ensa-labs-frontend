@@ -61,10 +61,10 @@ type CommitteeRow = FormGroup<{
             <td>{{ (lab.members || []).length }}</td>
             <td class="admin-actions">
               @if (scope.canManageLab(lab.acronym)) {
-                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(lab)" />
+                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier le laboratoire" (onClick)="openEdit(lab)" />
               }
               @if (auth.isSuperAdmin()) {
-                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer (laboratoire vide uniquement)" (onClick)="remove(lab)" />
+                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer (laboratoire vide uniquement)" ariaLabel="Supprimer le laboratoire" (onClick)="remove(lab)" />
               }
             </td>
           </tr>
@@ -116,7 +116,7 @@ type CommitteeRow = FormGroup<{
 
           <h3 class="admin-form__section">
             Comité de gestion
-            <p-button type="button" icon="pi pi-plus" label="Ajouter" size="small" [text]="true" (onClick)="addCommitteeRow()" />
+            <p-button type="button" icon="pi pi-plus" label="Ajouter" ariaLabel="Ajouter" size="small" [text]="true" (onClick)="addCommitteeRow()" />
           </h3>
           <div formArrayName="comiteGestion" class="admin-rows">
             @for (row of committee.controls; track row; let i = $index) {
@@ -140,12 +140,12 @@ type CommitteeRow = FormGroup<{
                        display="chip" [maxSelectedLabels]="100" selectedItemsLabel="{0} éléments" placeholder="Sélectionner des thématiques" appendTo="body" styleClass="w-full" />
         <div class="admin-inline">
           <input pInputText #newTheme placeholder="Nouvelle thématique" (keydown.enter)="$event.preventDefault(); addTheme(newTheme)" />
-          <p-button type="button" icon="pi pi-plus" label="Ajouter" [outlined]="true" (onClick)="addTheme(newTheme)" />
+          <p-button type="button" icon="pi pi-plus" label="Ajouter" ariaLabel="Ajouter" [outlined]="true" (onClick)="addTheme(newTheme)" />
         </div>
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `

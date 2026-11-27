@@ -4,6 +4,7 @@
   min-height: clamp(16rem, 40vh, 24rem);
   display: flex;
   align-items: flex-end;
+  background-image: var(--page-hero-image);
   background-size: cover;
   background-position: center;
   isolation: isolate;
@@ -43,6 +44,10 @@
 }
 
 @media (max-width: 768px) {
+  .page-hero {
+    background-image: var(--page-hero-mobile-image, var(--page-hero-image));
+  }
+
   .page-hero__inner {
     padding-inline: 1.2rem;
   }

@@ -47,8 +47,8 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
             <td>{{ equipe.labAcronym }}</td>
             <td class="admin-actions">
               @if (scope.canManageLab(equipe.labAcronym)) {
-                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(equipe)" />
-                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(equipe)" />
+                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier l’équipe" (onClick)="openEdit(equipe)" />
+                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer l’équipe" (onClick)="remove(equipe)" />
               }
             </td>
           </tr>
@@ -78,7 +78,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `

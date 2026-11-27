@@ -3,13 +3,17 @@
     [title]="heroTitle()"
     [subtitle]="lab()?.titleEn || 'Présentation institutionnelle du laboratoire et de ses axes scientifiques.'"
     [image]="heroImage()"
+    [mobileImage]="mobileHeroImage()"
   />
 
   <div class="internal-page__content lab-page">
     @if (loading()) {
       <app-spinner message="Chargement des données du laboratoire..." />
     } @else if (error()) {
-      <p class="internal-page__lead">{{ error() }}</p>
+      <div class="lab-load-error" role="alert">
+        <p class="internal-page__lead">{{ error() }}</p>
+        <button type="button" (click)="retry()">Réessayer</button>
+      </div>
     } @else if (!lab()) {
       <app-empty-state message="Laboratoire introuvable." />
     } @else {

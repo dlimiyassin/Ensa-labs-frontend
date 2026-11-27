@@ -31,8 +31,10 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           <tr>
             <td>{{ item.name }}</td>
             <td class="admin-actions">
-              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Renommer" (onClick)="openEdit(item)" />
-              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(item)" />
+              @if (scope.canWrite()) {
+                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Renommer" ariaLabel="Renommer la thématique" (onClick)="openEdit(item)" />
+                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer la thématique" (onClick)="remove(item)" />
+              }
             </td>
           </tr>
         </ng-template>
@@ -47,7 +49,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `

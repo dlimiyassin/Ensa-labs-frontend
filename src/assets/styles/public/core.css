@@ -10,18 +10,23 @@
 
 
 .layout-wrapper {
+    --announcement-height: 0rem;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
+.layout-wrapper.has-announcement {
+    --announcement-height: 2rem;
+}
+
 .layout-main {
     flex: 1;
-    margin-top: 8rem;
+    margin-top: calc(6rem + var(--announcement-height));
     padding: 0 2rem 2rem 2rem;
 }
 
 .layout-wrapper.hero-active .layout-main {
-    margin-top: 2rem;
+    margin-top: var(--announcement-height);
     padding: 0 0 2rem;
 }

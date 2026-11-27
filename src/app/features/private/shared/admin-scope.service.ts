@@ -19,6 +19,7 @@ export class AdminScopeService {
   private readonly selectedLabState = signal<string | null>(null);
 
   readonly labs = this.labsState.asReadonly();
+  readonly canWrite = computed(() => !!this.auth.currentUser() && !this.auth.isReadOnlyTestProfile());
   readonly labOptions = computed<Option[]>(() => this.labsState()
     .filter((lab) => !!lab.acronym)
     .map((lab) => ({ value: lab.acronym as string, label: `${lab.acronym} — ${lab.titleFr ?? ''}`.trim() })));
@@ -54,15 +55,16 @@ export class AdminScopeService {
 
   /** Structure of a lab: members, teams, collaborations, resources. */
   canManageLab(acronym: string | null | undefined): boolean {
-    return this.auth.isSuperAdmin() || (this.auth.isLabDirector() && this.isOwnLab(acronym));
+    return this.canWrite() && (this.auth.isSuperAdmin() || (this.auth.isLabDirector() && this.isOwnLab(acronym)));
   }
 
   /** Theses and productions. */
   canEditProduction(acronym: string | null | undefined): boolean {
-    return this.canManageLab(acronym) || (this.auth.isTeamLeader() && this.isOwnLab(acronym));
+    return this.canWrite() && (this.canManageLab(acronym) || (this.auth.isTeamLeader() && this.isOwnLab(acronym)));
   }
 
   canEditPublication(publication: PublicationDTO): boolean {
+    if (!this.canWrite()) return false;
     if (this.canManageLab(publication.labAcronym)) return true;
     const user = this.auth.currentUser();
     if (this.auth.isTeamLeader() && !!publication.equipeId && (user?.ledEquipeIds ?? []).includes(publication.equipeId)) return true;

@@ -20,7 +20,7 @@ function samePasswords(group: AbstractControl): ValidationErrors | null {
   template: `
     <app-admin-page-header title="Mon compte" subtitle="Informations du compte et sécurité." [searchable]="false" [showLabFilter]="false" />
 
-    <div class="admin-grid-2">
+    <div [class.admin-grid-2]="!auth.isReadOnlyTestProfile()">
       <section class="admin-panel">
         <h2>Profil</h2>
         <dl class="admin-definition">
@@ -33,30 +33,32 @@ function samePasswords(group: AbstractControl): ValidationErrors | null {
         <p class="admin-muted">Les informations du profil sont gérées par un super administrateur.</p>
       </section>
 
-      <section class="admin-panel">
-        <h2>Changer le mot de passe</h2>
-        <form class="admin-form" [formGroup]="form" (ngSubmit)="submit()">
-          <label class="admin-field">
-            <span>Mot de passe actuel *</span>
-            <p-password formControlName="currentPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="current-password" />
-          </label>
-          <label class="admin-field">
-            <span>Nouveau mot de passe * <small>(6 caractères minimum)</small></span>
-            <p-password formControlName="newPassword" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password"
-                        promptLabel="Choisissez un mot de passe" weakLabel="Faible" mediumLabel="Moyen" strongLabel="Fort" />
-          </label>
-          <label class="admin-field">
-            <span>Confirmation *</span>
-            <p-password formControlName="confirmPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password" />
-          </label>
-          @if (form.touched && form.hasError('mismatch')) {
-            <small class="admin-error">Les deux mots de passe ne correspondent pas.</small>
-          }
-          <div class="admin-form__actions">
-            <p-button type="submit" label="Mettre à jour" icon="pi pi-check" [loading]="saving()" />
-          </div>
-        </form>
-      </section>
+      @if (!auth.isReadOnlyTestProfile()) {
+        <section class="admin-panel">
+          <h2>Changer le mot de passe</h2>
+          <form class="admin-form" [formGroup]="form" (ngSubmit)="submit()">
+            <label class="admin-field">
+              <span>Mot de passe actuel *</span>
+              <p-password formControlName="currentPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="current-password" />
+            </label>
+            <label class="admin-field">
+              <span>Nouveau mot de passe * <small>(6 caractères minimum)</small></span>
+              <p-password formControlName="newPassword" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password"
+                          promptLabel="Choisissez un mot de passe" weakLabel="Faible" mediumLabel="Moyen" strongLabel="Fort" />
+            </label>
+            <label class="admin-field">
+              <span>Confirmation *</span>
+              <p-password formControlName="confirmPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password" />
+            </label>
+            @if (form.touched && form.hasError('mismatch')) {
+              <small class="admin-error">Les deux mots de passe ne correspondent pas.</small>
+            }
+            <div class="admin-form__actions">
+              <p-button type="submit" label="Mettre à jour" ariaLabel="Mettre à jour" icon="pi pi-check" [loading]="saving()" />
+            </div>
+          </form>
+        </section>
+      }
     </div>
   `
 })
@@ -77,6 +79,7 @@ export class AccountPage {
   }, { validators: samePasswords });
 
   protected submit(): void {
+    if (this.auth.isReadOnlyTestProfile()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

@@ -26,6 +26,21 @@
     flex-shrink: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        animation: none;
+        white-space: normal;
+    }
+
+    .ticker-track span[aria-hidden="true"] {
+        display: none;
+    }
+
+    .ticker-track span {
+        flex-shrink: 1;
+    }
+}
+
 @keyframes ticker {
     from { transform: translateX(0); }
     to   { transform: translateX(-50%); }

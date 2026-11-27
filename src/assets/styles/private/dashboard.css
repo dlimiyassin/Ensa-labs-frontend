@@ -60,7 +60,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: #475569;
 }
 
 .admin-sidebar__link {
@@ -170,7 +170,7 @@
 
 .admin-chip--role {
   background: color-mix(in srgb, var(--orange-color) 14%, #fff);
-  color: #b45309;
+  color: #92400e;
 }
 
 .admin-topbar__user {
@@ -251,7 +251,7 @@
 
 .admin-page-header p {
   margin: 0;
-  color: var(--admin-muted);
+  color: #475569;
   font-size: 0.95rem;
   line-height: 1.5;
 }

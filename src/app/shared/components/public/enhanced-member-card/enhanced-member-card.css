@@ -87,10 +87,22 @@
 }
 
 .member-card.is-interactive {
+  position: relative;
+}
+
+.member-card__open {
+  text-align: start;
   cursor: pointer;
 }
 
-.member-card.is-interactive:focus-visible {
+.member-card__open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0.95rem;
+}
+
+.member-card:has(.member-card__open:focus-visible) {
   outline: 2px solid var(--blue-color);
   outline-offset: 2px;
 }

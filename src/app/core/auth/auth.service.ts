@@ -9,6 +9,8 @@ const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 /** A token is considered expired slightly before its real expiry to absorb clock skew. */
 const EXPIRY_MARGIN_MS = 15_000;
+// The backend reserves these synthetic accounts and denies their write requests.
+const TEST_PROFILE_USERNAME = /^ensa-test-(super-admin|lab-director|team-leader|researcher)-(a|b)$/;
 
 export const LOGIN_ROUTE = '/private-backdoor-7';
 export const PRIVATE_HOME = '/private';
@@ -34,6 +36,7 @@ export class AuthService {
 
   /** The signed-in account with its lab / team scope, once loaded. */
   readonly currentUser = this.currentUserState.asReadonly();
+  readonly isReadOnlyTestProfile = computed(() => TEST_PROFILE_USERNAME.test(this.currentUserState()?.username ?? ''));
   readonly roles = computed<AppRole[]>(() => this.currentUserState()?.roles ?? []);
   readonly isSuperAdmin = computed(() => this.roles().includes('ROLE_SUPER_ADMIN'));
   readonly isLabDirector = computed(() => this.roles().includes('ROLE_LAB_DIRECTOR'));

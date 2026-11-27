@@ -23,7 +23,8 @@ import { AdminScopeService } from './admin-scope.service';
         @if (searchable()) {
           <p-iconfield>
             <p-inputicon styleClass="pi pi-search" />
-            <input pInputText type="search" placeholder="Rechercher..." [ngModel]="search()" (ngModelChange)="searchChange.emit($event)" />
+            <input pInputText type="search" placeholder="Rechercher..." aria-label="Rechercher"
+                   [ngModel]="search()" (ngModelChange)="searchChange.emit($event)" />
           </p-iconfield>
         }
         @if (showLabFilter() && scope.canSwitchLab()) {
@@ -31,8 +32,8 @@ import { AdminScopeService } from './admin-scope.service';
                     placeholder="Tous les laboratoires" [ngModel]="scope.currentLab()" (ngModelChange)="scope.selectLab($event)" />
         }
         <ng-content />
-        @if (addLabel()) {
-          <p-button icon="pi pi-plus" [label]="addLabel()" (onClick)="add.emit()" />
+        @if (addLabel() && scope.canWrite()) {
+          <p-button icon="pi pi-plus" [label]="addLabel()" [ariaLabel]="addLabel()" (onClick)="add.emit()" />
         }
       </div>
     </header>

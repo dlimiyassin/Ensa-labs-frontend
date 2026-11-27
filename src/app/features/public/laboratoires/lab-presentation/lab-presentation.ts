@@ -1,8 +1,9 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, combineLatest, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 
 import { LabsService } from '../../../../core/services/labs.service';
 import { AssociationType, ComiteGestionMembreDTO, LabDTO, MemberDTO } from '../../../../core/models/api.models';
@@ -58,6 +59,7 @@ export class LabPresentation {
   private readonly route = inject(ActivatedRoute);
   private readonly labsService = inject(LabsService);
   private readonly files = inject(FilesService);
+  private readonly reloadLab = new Subject<void>();
 
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -78,16 +80,27 @@ export class LabPresentation {
   protected readonly lab = toSignal(
     combineLatest([
       this.route.paramMap.pipe(map((params) => (params.get('code') ?? '').trim()), distinctUntilChanged()),
-      this.labsService.findAll().pipe(catchError(() => of<LabDTO[]>([])))
+      this.reloadLab.pipe(
+        startWith(undefined),
+        switchMap(() => this.labsService.findAll().pipe(catchError(() => of(null))))
+      )
     ]).pipe(
       tap(() => {
         this.loading.set(true);
         this.error.set('');
       }),
-      map(([routeCode, labs]) => this.findLabByRouteCode(routeCode, labs)),
-      switchMap((lab) => !lab?.acronym ? of<LabDTO | null>(null) : this.labsService.findByAcronym(lab.acronym).pipe(
-        catchError(() => {
+      map(([routeCode, labs]) => {
+        if (labs === null) {
           this.error.set('Impossible de charger les informations du laboratoire.');
+          return null;
+        }
+        return this.findLabByRouteCode(routeCode, labs);
+      }),
+      switchMap((lab) => !lab?.acronym ? of<LabDTO | null>(null) : this.labsService.findByAcronym(lab.acronym).pipe(
+        catchError((error: unknown) => {
+          if (!(error instanceof HttpErrorResponse) || error.status !== 404) {
+            this.error.set('Impossible de charger les informations du laboratoire.');
+          }
           return of<LabDTO | null>(null);
         })
       )),
@@ -99,9 +112,16 @@ export class LabPresentation {
     { initialValue: null }
   );
 
-  protected readonly selectedLabCode = computed(() => this.labIdentifier(this.lab()));
-  protected readonly heroTitle = computed(() => this.lab()?.titleFr || this.lab()?.acronym || this.selectedLabCode());
-  protected readonly heroImage = computed(() => this.resolveLabImage(this.lab()?.acronym));
+  protected readonly heroTitle = computed(() => this.lab()?.titleFr || this.lab()?.acronym || 'Laboratoire');
+  private readonly heroImageBase = computed(() => this.lab()?.acronym === 'LaRESI' ? 'images/labs/lab2' : 'images/labs/lab1');
+  protected readonly heroImage = computed(() => this.heroImageBase() + '.webp');
+  protected readonly mobileHeroImage = computed(() => this.heroImageBase() + '-mobile.webp');
+
+  protected retry(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.reloadLab.next();
+  }
 
   protected readonly permanentMembers = computed(() => this.membersByAssociation('PERMENANET'));
   protected readonly associatedMembers = computed(() => this.membersByAssociation('ASSOCIATED'));
@@ -265,18 +285,6 @@ export class LabPresentation {
 
   private findLabMember(id: string | null | undefined): MemberDTO | null {
     return id ? (this.lab()?.members ?? []).find((member) => member.id === id) ?? null : null;
-  }
-
-  private resolveLabImage(acronym?: string): string {
-    if (acronym === 'LRSTA') {
-      return 'images/labs/lab1.jpg';
-    }
-
-    if (acronym === 'LaRESI') {
-      return 'images/labs/lab2.jpg';
-    }
-
-    return 'images/labs/lab1.jpg';
   }
 
   private labIdentifier(lab: LabDTO | null | undefined): string {

@@ -2,7 +2,7 @@
   position: fixed;
   height: 4rem;
   z-index: 1000;
-  top: 2rem;
+  top: var(--announcement-height, 0rem);
   left: 0;
   width: 100%;
   padding: 2.3rem 1rem 2.5rem 1rem;
@@ -36,12 +36,12 @@
       color: #f8fafc;
     }
 
-    .nav-link:hover p,
-    .nav-link.active p {
+    .nav-link:hover .nav-title,
+    .nav-link.active .nav-title {
       color: #ffffff;
     }
 
-    .nav-link p::after {
+    .nav-link .nav-title::after {
       background-color: #ffffff;
     }
 
@@ -77,12 +77,12 @@
       position: relative;
 
       @media (width > 1024px) {
-        &:hover .dropdown {
+        &.is-desktop-expanded .dropdown {
           display: block;
           animation: nav-dropdown-fade 120ms ease-out;
         }
 
-        &:hover .nav-link .chevron {
+        &.is-desktop-expanded .nav-link .chevron {
           transform: rotate(180deg);
         }
       }
@@ -109,7 +109,7 @@
         transition: transform 0.15s;
       }
 
-      p {
+      .nav-title {
         text-decoration: none;
         position: relative;
         display: inline-block;
@@ -128,24 +128,30 @@
         }
       }
 
-      &:hover p {
+      &:hover .nav-title {
         color: var(--blue-color);
       }
 
-      &:hover p::after {
+      &:hover .nav-title::after {
         transform: scaleX(1);
       }
 
-      &.active p {
+      &.active .nav-title {
         color: var(--blue-color);
       }
 
-      &.active p::after {
+      &.active .nav-title::after {
         transform: scaleX(1);
       }
 
       &.active .chevron {
         opacity: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -4px;
+        border-radius: 6px;
       }
     }
 
@@ -251,8 +257,8 @@
       padding: 1rem;
       border-top: 1px solid #e5e7eb;
       margin-inline-start: 0rem;
-      max-height: calc(100vh - 7rem);
-      max-height: calc(100dvh - 7rem);
+      max-height: calc(100vh - 5rem - var(--announcement-height, 0rem));
+      max-height: calc(100dvh - 5rem - var(--announcement-height, 0rem));
       overflow-y: auto;
       visibility: hidden;
       opacity: 0;

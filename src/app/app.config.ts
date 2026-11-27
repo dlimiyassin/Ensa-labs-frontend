@@ -10,6 +10,7 @@ import { definePreset } from '@primeuix/themes';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { LabDirectoryService } from './core/services/lab-directory.service';
+import { primeNgFrench } from './core/prime-ng-fr';
 
 registerLocaleData(localeFr);
 
@@ -53,6 +54,7 @@ export const appConfig: ApplicationConfig = {
     }),
 
     providePrimeNG({
+      translation: primeNgFrench,
       theme: {
         preset: EnsaPreset,
         options: {

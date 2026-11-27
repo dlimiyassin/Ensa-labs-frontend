@@ -1,11 +1,14 @@
-<article class="member-card" [class.is-interactive]="interactive()"
-         [attr.role]="interactive() ? 'button' : null" [attr.tabindex]="interactive() ? 0 : null"
-         [attr.aria-label]="interactive() ? 'Voir le profil de ' + name() : null"
-         (click)="onActivate()" (keydown.enter)="onActivate()" (keydown.space)="$event.preventDefault(); onActivate()">
-  <img [src]="avatar()" [alt]="name()" class="member-card__avatar" loading="lazy" />
+<article class="member-card" [class.is-interactive]="interactive()">
+  <img [src]="avatar()" alt="" class="member-card__avatar" loading="lazy" />
   <div class="member-card__body">
     <div class="member-card__header">
-      <h4>{{ name() }}</h4>
+      <h4>
+        @if (interactive()) {
+          <button type="button" class="member-card__open" (click)="open.emit()">{{ name() }}</button>
+        } @else {
+          {{ name() }}
+        }
+      </h4>
       @if (role() && hasLeadershipRole()) {
         <span class="member-card__role-seal">{{ role() }}</span>
       }

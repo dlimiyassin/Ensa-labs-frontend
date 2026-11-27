@@ -64,8 +64,8 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
             <td>{{ associationLabels[member.associationType] || '—' }}</td>
             <td class="admin-actions">
               @if (scope.canManageLab(member.labAcronym)) {
-                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(member)" />
-                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(member)" />
+                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier le membre" (onClick)="openEdit(member)" />
+                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer le membre" (onClick)="remove(member)" />
               }
             </td>
           </tr>
@@ -104,7 +104,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `

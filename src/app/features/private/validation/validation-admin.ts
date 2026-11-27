@@ -52,7 +52,7 @@ type Decision = 'validate' | 'reject';
             <td>{{ publication.createdByName || '—' }}</td>
             <td>{{ publication.submittedAt ? (publication.submittedAt | date: 'dd/MM/yyyy') : '—' }}</td>
             <td class="admin-actions">
-              <p-button label="Examiner" icon="pi pi-eye" size="small" [outlined]="true" (onClick)="open(publication)" />
+              <p-button label="Examiner" ariaLabel="Examiner" icon="pi pi-eye" size="small" [outlined]="true" (onClick)="open(publication)" />
             </td>
           </tr>
         </ng-template>
@@ -84,17 +84,21 @@ type Decision = 'validate' | 'reject';
 
           <app-publication-duplicates [matches]="duplicates()" />
 
-          <label class="admin-field"><span>Commentaire <small>(obligatoire pour rejeter, visible par l'auteur)</small></span>
-            <textarea pTextarea rows="3" [ngModel]="comment()" (ngModelChange)="comment.set($event)" maxlength="2000"></textarea>
-          </label>
+          @if (scope.canWrite()) {
+            <label class="admin-field"><span>Commentaire <small>(obligatoire pour rejeter, visible par l'auteur)</small></span>
+              <textarea pTextarea rows="3" [ngModel]="comment()" (ngModelChange)="comment.set($event)" maxlength="2000"></textarea>
+            </label>
+          }
         </div>
       }
       <ng-template #footer>
-        <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="closeDialog()" />
-        <p-button label="Rejeter" icon="pi pi-times" severity="danger" [outlined]="true" [disabled]="!comment().trim()"
-                  pTooltip="Un commentaire est nécessaire" [tooltipDisabled]="!!comment().trim()"
-                  [loading]="saving() && decision() === 'reject'" (onClick)="decide('reject')" />
-        <p-button label="Valider" icon="pi pi-check" severity="success" [loading]="saving() && decision() === 'validate'" (onClick)="decide('validate')" />
+        <p-button [label]="scope.canWrite() ? 'Annuler' : 'Fermer'" severity="secondary" [text]="true" (onClick)="closeDialog()" />
+        @if (scope.canWrite()) {
+          <p-button label="Rejeter" ariaLabel="Rejeter" icon="pi pi-times" severity="danger" [outlined]="true" [disabled]="!comment().trim()"
+                    pTooltip="Un commentaire est nécessaire" [tooltipDisabled]="!!comment().trim()"
+                    [loading]="saving() && decision() === 'reject'" (onClick)="decide('reject')" />
+          <p-button label="Valider" ariaLabel="Valider" icon="pi pi-check" severity="success" [loading]="saving() && decision() === 'validate'" (onClick)="decide('validate')" />
+        }
       </ng-template>
     </p-dialog>
   `
@@ -142,7 +146,7 @@ export class ValidationAdmin extends AdminCrudPage<PublicationDTO> {
 
   protected decide(decision: Decision): void {
     const publication = this.selected();
-    if (!publication?.id) return;
+    if (!this.scope.canWrite() || !publication?.id) return;
     const comment = this.comment().trim();
     if (decision === 'reject' && !comment) return;
     this.decision.set(decision);

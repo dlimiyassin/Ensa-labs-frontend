@@ -12,7 +12,7 @@ export class EnhancedMemberCardComponent {
   readonly speciality = input('');
   readonly role = input('');
   readonly avatar = input('images/members/member.png');
-  /** When true the card is a button that emits {@link open} (e.g. to show the profile). */
+  /** Adds a profile button that emits {@link open}. */
   readonly interactive = input(false);
 
   readonly open = output<void>();
@@ -22,9 +22,4 @@ export class EnhancedMemberCardComponent {
     return normalizedRole === 'directeur' || normalizedRole === 'directeur adjoint' || normalizedRole === 'responsable';
   }
 
-  protected onActivate(): void {
-    if (this.interactive()) {
-      this.open.emit();
-    }
-  }
 }

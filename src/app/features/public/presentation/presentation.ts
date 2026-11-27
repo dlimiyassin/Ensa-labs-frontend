@@ -198,8 +198,8 @@ export class Presentation implements AfterViewInit, OnDestroy {
   }
 
   private resolveLabImage(acronym: string | undefined, index: number): string {
-    if (acronym === 'LRSTA') return 'images/labs/lab1.jpg';
-    if (acronym === 'LaRESI') return 'images/labs/lab2.jpg';
-    return index % 2 === 0 ? 'images/labs/lab1.jpg' : 'images/labs/lab2.jpg';
+    if (acronym === 'LRSTA') return 'images/labs/lab1-mobile.webp';
+    if (acronym === 'LaRESI') return 'images/labs/lab2-mobile.webp';
+    return index % 2 === 0 ? 'images/labs/lab1-mobile.webp' : 'images/labs/lab2-mobile.webp';
   }
 }

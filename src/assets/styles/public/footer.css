@@ -168,7 +168,7 @@
 
 .footer-copy {
   font-size: 0.8rem;
-  color: color-mix(in srgb, #ffffff 40%, transparent);
+  color: color-mix(in srgb, #ffffff 68%, transparent);
   white-space: nowrap;
 }
 
@@ -181,7 +181,7 @@
 
 .footer-bottom-sub {
   font-size: 0.78rem;
-  color: color-mix(in srgb, #ffffff 28%, transparent);
+  color: color-mix(in srgb, #ffffff 65%, transparent);
   letter-spacing: 0.03em;
 }
 

@@ -36,7 +36,9 @@ const COMMON_IMPORTS = [
   template: `
     <div class="admin-subheader">
       <p class="admin-muted">Expertises affichées sur la page publique « Compétences ».</p>
-      <p-button icon="pi pi-plus" label="Nouvelle compétence" (onClick)="openCreate()" />
+      @if (scope.canWrite()) {
+        <p-button icon="pi pi-plus" label="Nouvelle compétence" ariaLabel="Nouvelle compétence" (onClick)="openCreate()" />
+      }
     </div>
     <p-table [value]="filtered()" [loading]="loading()" [paginator]="true" [rows]="10" sortField="type" dataKey="id">
       <ng-template #header>
@@ -54,8 +56,8 @@ const COMMON_IMPORTS = [
           <td>{{ item.labAcronym }}</td>
           <td class="admin-actions">
             @if (scope.canManageLab(item.labAcronym)) {
-              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(item)" />
-              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(item)" />
+              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier la compétence" (onClick)="openEdit(item)" />
+              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer la compétence" (onClick)="remove(item)" />
             }
           </td>
         </tr>
@@ -76,7 +78,7 @@ const COMMON_IMPORTS = [
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `
@@ -139,7 +141,9 @@ export class CompetencesAdmin extends AdminCrudPage<CompetenceDTO> {
   template: `
     <div class="admin-subheader">
       <p class="admin-muted">Équipements affichés sur la page publique « Équipements ».</p>
-      <p-button icon="pi pi-plus" label="Nouvel équipement" (onClick)="openCreate()" />
+      @if (scope.canWrite()) {
+        <p-button icon="pi pi-plus" label="Nouvel équipement" ariaLabel="Nouvel équipement" (onClick)="openCreate()" />
+      }
     </div>
     <p-table [value]="filtered()" [loading]="loading()" [paginator]="true" [rows]="10" sortField="category" dataKey="id">
       <ng-template #header>
@@ -157,8 +161,8 @@ export class CompetencesAdmin extends AdminCrudPage<CompetenceDTO> {
           <td>{{ item.labAcronym }}</td>
           <td class="admin-actions">
             @if (scope.canManageLab(item.labAcronym)) {
-              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(item)" />
-              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(item)" />
+              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier l’équipement" (onClick)="openEdit(item)" />
+              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer l’équipement" (onClick)="remove(item)" />
             }
           </td>
         </tr>
@@ -179,7 +183,7 @@ export class CompetencesAdmin extends AdminCrudPage<CompetenceDTO> {
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `
@@ -242,7 +246,9 @@ export class EquipmentsAdmin extends AdminCrudPage<EquipmentDTO> {
   template: `
     <div class="admin-subheader">
       <p class="admin-muted">Un axe est rattaché soit au laboratoire, soit à l'une de ses équipes.</p>
-      <p-button icon="pi pi-plus" label="Nouvel axe" (onClick)="openCreate()" />
+      @if (scope.canWrite()) {
+        <p-button icon="pi pi-plus" label="Nouvel axe" ariaLabel="Nouvel axe" (onClick)="openCreate()" />
+      }
     </div>
     <p-table [value]="filtered()" [loading]="loading()" [paginator]="true" [rows]="10" dataKey="id">
       <ng-template #header>
@@ -260,8 +266,8 @@ export class EquipmentsAdmin extends AdminCrudPage<EquipmentDTO> {
           <td>{{ labOf(item) }}</td>
           <td class="admin-actions">
             @if (scope.canManageLab(labOf(item))) {
-              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(item)" />
-              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(item)" />
+              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier l’axe de recherche" (onClick)="openEdit(item)" />
+              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer l’axe de recherche" (onClick)="remove(item)" />
             }
           </td>
         </tr>
@@ -283,7 +289,7 @@ export class EquipmentsAdmin extends AdminCrudPage<EquipmentDTO> {
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `
@@ -376,9 +382,9 @@ export class AxesAdmin extends AdminCrudPage<AxeRechercheDTO> {
     <section class="admin-panel">
       <p-tabs [value]="tab()" (valueChange)="tab.set($any($event))">
         <p-tablist>
-          <p-tab value="competences"><i class="pi pi-star"></i> Compétences</p-tab>
-          <p-tab value="equipments"><i class="pi pi-box"></i> Équipements</p-tab>
-          <p-tab value="axes"><i class="pi pi-compass"></i> Axes de recherche</p-tab>
+          <p-tab value="competences"><i class="pi pi-star" aria-hidden="true"></i> Compétences</p-tab>
+          <p-tab value="equipments"><i class="pi pi-box" aria-hidden="true"></i> Équipements</p-tab>
+          <p-tab value="axes"><i class="pi pi-compass" aria-hidden="true"></i> Axes de recherche</p-tab>
         </p-tablist>
         <p-tabpanels>
           <p-tabpanel value="competences">

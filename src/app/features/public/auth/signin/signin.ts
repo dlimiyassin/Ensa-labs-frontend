@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of } from 'rxjs';
 import { API_BASE_URL } from '../../../../core/api-config';
 import { AuthService } from '../../../../core/auth/auth.service';
 
@@ -35,12 +35,7 @@ export class Signin {
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal(false);
-  readonly testProfiles = signal<TestProfile[]>([
-    { id: 'super-admin', label: 'Super administrateur' },
-    { id: 'lab-director', label: 'Directeur de laboratoire' },
-    { id: 'team-leader', label: 'Responsable d’équipe' },
-    { id: 'researcher', label: 'Chercheur' }
-  ]);
+  readonly testProfiles = signal<TestProfile[]>([]);
   readonly isLoadingTestCredentials = signal(false);
   readonly testProfileError = signal<string | null>(null);
 
@@ -51,13 +46,8 @@ export class Signin {
 
   constructor() {
     this.http.get<TestProfile[]>(this.testProfilesUrl)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (profiles) => {
-          if (profiles.length) this.testProfiles.set(profiles);
-        },
-        error: () => {}
-      });
+      .pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
+      .subscribe((profiles) => this.testProfiles.set(profiles));
   }
 
   selectTestProfile(select: HTMLSelectElement): void {
@@ -82,8 +72,8 @@ export class Signin {
           this.errorMessage.set(null);
         },
         error: (error: HttpErrorResponse) => this.testProfileError.set(
-          error.status === 401 || error.status === 404
-            ? 'Ouvrez le lien privé de test pour remplir les champs.'
+          [401, 403, 404].includes(error.status)
+            ? 'Session de test expirée. Ouvrez de nouveau le lien privé.'
             : 'Impossible de récupérer ce profil de test.'
         )
       });

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, DOCUMENT, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -64,9 +64,11 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
             </td>
             <td>{{ user.lastLogin ? (user.lastLogin | date: 'dd/MM/yyyy HH:mm') : 'Jamais' }}</td>
             <td class="admin-actions">
-              <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" (onClick)="openEdit(user)" />
-              @if (user.id !== auth.currentUser()?.id) {
-                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" (onClick)="remove(user)" />
+              @if (scope.canWrite()) {
+                <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" pTooltip="Modifier" ariaLabel="Modifier l’utilisateur" (onClick)="openEdit(user)" />
+                @if (user.id !== auth.currentUser()?.id) {
+                  <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Supprimer" ariaLabel="Supprimer l’utilisateur" (onClick)="remove(user)" />
+                }
               }
             </td>
           </tr>
@@ -76,10 +78,11 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
     </section>
 
     <p-dialog [header]="editingId() ? 'Modifier l\\'utilisateur' : 'Nouvel utilisateur'" [visible]="dialogVisible()" (visibleChange)="dialogVisible.set($event)"
-              [modal]="true" [style]="{ width: '46rem' }" [breakpoints]="{ '768px': '95vw' }" [draggable]="false">
+              [modal]="true" [style]="{ width: '46rem' }" [breakpoints]="{ '768px': '95vw' }" [draggable]="false"
+              [focusOnShow]="false" (onShow)="usernameInput.focus({preventScroll: true})" (onHide)="restoreDialogFocus()">
       <form class="admin-form" [formGroup]="form" (ngSubmit)="save()" id="user-form">
         <div class="admin-form__grid">
-          <label class="admin-field"><span>Nom d'utilisateur *</span><input pInputText formControlName="username" autocomplete="off" /></label>
+          <label class="admin-field"><span>Nom d'utilisateur *</span><input #usernameInput pInputText formControlName="username" autocomplete="off" /></label>
           <label class="admin-field"><span>E-mail</span><input pInputText type="email" formControlName="email" /></label>
           <label class="admin-field"><span>Prénom</span><input pInputText formControlName="firstName" /></label>
           <label class="admin-field"><span>Nom</span><input pInputText formControlName="lastName" /></label>
@@ -108,7 +111,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
-        <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
+        <p-button label="Enregistrer" ariaLabel="Enregistrer" icon="pi pi-check" (onClick)="save()" [loading]="saving()" [disabled]="form.invalid" />
       </ng-template>
     </p-dialog>
   `
@@ -150,6 +153,20 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
     return this.usersService.findAll();
   }
 
+  private readonly document = inject(DOCUMENT);
+  private dialogTrigger: HTMLElement | null = null;
+
+  private showDialog(): void {
+    const active = this.document.activeElement;
+    this.dialogTrigger = active instanceof HTMLElement ? active : null;
+    this.dialogVisible.set(true);
+  }
+
+  protected restoreDialogFocus(): void {
+    if (this.dialogTrigger?.isConnected) this.dialogTrigger.focus({ preventScroll: true });
+    this.dialogTrigger = null;
+  }
+
   protected matches(user: UserDTO, term: string): boolean {
     return matchesSearch(term, user.username, user.firstName, user.lastName, user.email, this.memberLabel(user.memberId), ...this.roleNames(user));
   }
@@ -175,7 +192,7 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
     this.editingId.set(null);
     const researcher = this.roles().find((role) => role.name === 'ROLE_RESEARCHER')?.id;
     this.form.reset({ roleIds: researcher ? [researcher] : [], status: 'ACTIF', enabled: true, memberId: null, password: '' });
-    this.dialogVisible.set(true);
+    this.showDialog();
   }
 
   protected openEdit(user: UserDTO): void {
@@ -193,7 +210,7 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
       enabled: user.enabled ?? true,
       password: ''
     });
-    this.dialogVisible.set(true);
+    this.showDialog();
   }
 
   protected save(): void {

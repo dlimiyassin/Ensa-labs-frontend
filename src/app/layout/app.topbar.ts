@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
     standalone: true,
@@ -7,13 +7,13 @@ import { Component } from '@angular/core';
         <div class="topbar-ticker">
             <div class="ticker-track">
                 @for (i of items; track $index) {
-                    <span>{{ text }}</span>
+                    <span [attr.aria-hidden]="$index > 0 ? 'true' : null">{{ text() }}</span>
                 }
             </div>
         </div>
     `
 })
 export class AppTopbar {
-    text = "Les inscriptions administratives en formation doctorale sont prolongées jusqu’au mercredi 28 octobre 2026.";
-    items = Array(5);
+    readonly text = input.required<string>();
+    protected readonly items = Array(5);
 }
