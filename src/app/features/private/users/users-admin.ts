@@ -94,7 +94,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           </label>
           <label class="admin-field admin-field--wide"><span>Membre rattaché</span>
             <p-select formControlName="memberId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true"
-                      [showClear]="true" placeholder="Aucun" appendTo="body" />
+                      [showClear]="true" placeholder="Aucun" appendTo="body" (onChange)="fillFromMember($event.value)" />
           </label>
           <label class="admin-field"><span>Statut</span>
             <p-select formControlName="status" [options]="statusOptions" optionLabel="label" optionValue="value" appendTo="body" />
@@ -195,6 +195,20 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
     this.showDialog();
   }
 
+  /**
+   * New account: picking a member copies its first name and last name and builds the
+   * username "firstname.lastname" (lower case, no accents, spaces turned into "-").
+   * An existing account is left as it is.
+   */
+  protected fillFromMember(memberId: string | null): void {
+    if (this.editingId() || !memberId) return;
+    const member = this.members().find((m) => m.id === memberId);
+    if (!member) return;
+    const firstName = member.firstName?.trim() ?? '';
+    const lastName = member.lastName?.trim() ?? '';
+    this.form.patchValue({ firstName, lastName, username: usernameFor(firstName, lastName) });
+  }
+
   protected openEdit(user: UserDTO): void {
     this.editingId.set(user.id ?? null);
     this.form.reset({
@@ -240,4 +254,15 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
   protected remove(user: UserDTO): void {
     this.askDelete(user.username ?? 'ce compte', () => this.usersService.delete(user.id as string));
   }
+}
+
+/** "firstname.lastname" in lower case, without accents, spaces turned into "-". */
+export function usernameFor(firstName: string, lastName: string): string {
+  const part = (value: string) => value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-');
+  return [part(firstName), part(lastName)].filter(Boolean).join('.');
 }
