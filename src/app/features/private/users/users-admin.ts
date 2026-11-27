@@ -105,6 +105,16 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           <label class="admin-field admin-field--wide">
             <span>{{ editingId() ? 'Nouveau mot de passe (laisser vide pour ne pas changer)' : 'Mot de passe (vide = CIN)' }}</span>
             <p-password formControlName="password" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password" />
+            @if (!editingId() && !form.controls.password.value?.trim()) {
+              <small class="admin-hint-warn">
+                <i class="pi pi-exclamation-triangle"></i>
+                @if (form.controls.cin.value?.trim()) {
+                  <span>Mot de passe vide : le compte aura le CIN comme mot de passe (<code>{{ form.controls.cin.value?.trim() }}</code>).</span>
+                } @else {
+                  <span>CIN et mot de passe vides : le compte aura le mot de passe par défaut <code>{{ defaultPassword }}</code>.</span>
+                }
+              </small>
+            }
           </label>
         </div>
         <small class="admin-muted">Un directeur ou chef d'équipe doit être rattaché à un membre : c'est ce lien qui définit son laboratoire et ses équipes.</small>
@@ -125,6 +135,8 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
   protected readonly statusOptions = USER_STATUS_OPTIONS;
   protected readonly statusLabels: Record<string, string> = USER_STATUS_LABELS;
   protected readonly superAdminLabel = ROLE_LABELS.ROLE_SUPER_ADMIN;
+  /** Password the backend gives a new account when both the password and the CIN are empty (UserManagementService). */
+  protected readonly defaultPassword = 'ChangeMe123!';
 
   private readonly roles = toSignal(this.rolesService.findAll().pipe(catchError(() => of<RoleDto[]>([]))), { initialValue: [] });
   private readonly members = toSignal(this.membersService.findAll().pipe(catchError(() => of<MemberDTO[]>([]))), { initialValue: [] });

@@ -588,6 +588,21 @@ a.admin-stat:hover {
   color: #dc2626;
 }
 
+/* Orange hint under a field (e.g. which password a new account gets). */
+.admin-hint-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  margin-top: .35rem;
+  color: #c2410c;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.admin-hint-warn code {
+  font-weight: 600;
+}
+
 .admin-rows {
   display: grid;
   gap: 0.5rem;
