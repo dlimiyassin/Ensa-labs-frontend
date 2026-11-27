@@ -9,6 +9,7 @@ import { SpinnerComponent } from '../../../../shared/components/public/spinner/s
 import { CollaborationsService } from '../../../../core/services/collaborations.service';
 import { CollaborationDTO } from '../../../../core/models/api.models';
 import { FilesService } from '../../../../core/services/files.service';
+import { academicPartnerImage } from './academic-partner-images';
 
 type ScopeFilter = 'NATIONAL' | 'INTERNATIONAL';
 
@@ -59,9 +60,10 @@ export class Partenariats {
     this.selectedScope.set(scope);
   }
 
-  /** Uploaded partner logo, or the generic university illustration. */
   protected cardImage(collaboration: CollaborationDTO): string {
-    return this.files.imageUrl(collaboration.logo) ?? 'images/university.png';
+    return this.files.imageUrl(collaboration.logo)
+      ?? academicPartnerImage(collaboration.organization)
+      ?? 'images/university.png';
   }
 
   protected trackByCollaboration(index: number, collaboration: CollaborationDTO): string {

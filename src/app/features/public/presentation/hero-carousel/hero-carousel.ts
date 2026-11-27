@@ -8,7 +8,6 @@ interface HeroSlide {
   readonly image: string;
   readonly alt: string;
   readonly title: string;
-  readonly subtitle: string;
   readonly ctaLabel: string;
   readonly ctaRoute: string;
 }
@@ -24,20 +23,16 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
   /** Photos taken in the ENSA labs (public/images/home, max 1920px wide). */
   readonly slides: readonly HeroSlide[] = [
     {
-      image: 'images/home/lab-supervision.jpg',
-      alt: 'Un enseignant-chercheur accompagne des \u00e9tudiants sur leurs ordinateurs en salle de travaux',
+      image: 'images/home/lab-workbench.jpg',
+      alt: '\u00c9tabli de laboratoire avec \u00e9crans, unit\u00e9s centrales et composants \u00e9lectroniques',
       title: 'Recherche & ing\u00e9nierie d\u2019excellence',
-      subtitle:
-        'Des laboratoires universitaires ouverts aux collaborations scientifiques, industrielles et soci\u00e9tales.',
       ctaLabel: 'Explorer les laboratoires',
       ctaRoute: '/laboratoires/LRSTA'
     },
     {
-      image: 'images/home/lab-workbench.jpg',
-      alt: '\u00c9tabli de laboratoire avec \u00e9crans, unit\u00e9s centrales et composants \u00e9lectroniques',
+      image: 'images/home/lab-computer-room.jpg',
+      alt: 'Salle informatique \u00e9quip\u00e9e de postes de travail',
       title: 'Des plateformes \u00e9quip\u00e9es pour l\u2019exp\u00e9rimentation',
-      subtitle:
-        'Bancs de travail, mat\u00e9riel informatique et \u00e9lectronique au service des projets de recherche.',
       ctaLabel: 'Voir les \u00e9quipements',
       ctaRoute: '/ressources/equipements'
     },
@@ -45,17 +40,13 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
       image: 'images/home/lab-seminar.jpg',
       alt: 'S\u00e9minaire de recherche pr\u00e9sent\u00e9 devant des doctorants et \u00e9tudiants',
       title: 'Une recherche partag\u00e9e et transmise',
-      subtitle:
-        'S\u00e9minaires, encadrement doctoral et publications : la production scientifique des laboratoires.',
       ctaLabel: 'Voir les publications',
       ctaRoute: '/production/publications'
     },
     {
-      image: 'images/home/lab-computer-room.jpg',
-      alt: 'Salle informatique \u00e9quip\u00e9e de postes de travail',
+      image: 'images/home/lab-supervision.jpg',
+      alt: 'Un enseignant-chercheur accompagne des \u00e9tudiants sur leurs ordinateurs en salle de travaux',
       title: 'Innovation au service du territoire',
-      subtitle:
-        'Une plateforme de recherche multidisciplinaire pour acc\u00e9l\u00e9rer la valorisation et le transfert technologique.',
       ctaLabel: 'D\u00e9couvrir nos partenariats',
       ctaRoute: '/partenariats'
     }
