@@ -141,3 +141,25 @@
   color: #dc2626 !important;
   font-weight: 500;
 }
+
+.success {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #047857 !important;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.signin-forgot {
+  justify-self: end;
+  margin-top: -0.4rem;
+  color: var(--blue-color);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.signin-forgot:hover {
+  text-decoration: underline;
+}

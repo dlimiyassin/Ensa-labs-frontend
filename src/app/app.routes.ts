@@ -13,6 +13,20 @@ export const routes: Routes = [
     title: 'Connexion | ENSA Labs'
   },
 
+  // PASSWORD RECOVERY (link sent by e-mail)
+  {
+    path: 'mot-de-passe-oublie',
+    loadComponent: () => import('./features/public/auth/forgot-password/forgot-password').then(m => m.ForgotPassword),
+    canActivate: [guestGuard],
+    title: 'Mot de passe oublié | ENSA Labs'
+  },
+  {
+    path: 'reinitialiser-mot-de-passe',
+    loadComponent: () => import('./features/public/auth/reset-password/reset-password').then(m => m.ResetPassword),
+    canActivate: [guestGuard],
+    title: 'Nouveau mot de passe | ENSA Labs'
+  },
+
   // PUBLIC WEBSITE (visitors only: a signed-in user stays in the dashboard)
   {
     path: '',

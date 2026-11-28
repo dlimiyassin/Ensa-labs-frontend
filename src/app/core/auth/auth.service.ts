@@ -48,6 +48,16 @@ export class AuthService {
     return fullName || user?.username || '';
   });
 
+  /** Asks for a reset link; the answer is the same whether the address has an account or not. */
+  requestPasswordReset(email: string): Observable<void> {
+    return this.http.post<void>(`${this.endpoint}/password-reset/request`, { email }, { context: skipAuth() });
+  }
+
+  /** Sets a new password with the token of the link received by e-mail. */
+  confirmPasswordReset(token: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${this.endpoint}/password-reset/confirm`, { token, newPassword }, { context: skipAuth() });
+  }
+
   login(payload: LoginDto): Observable<CurrentUserDTO> {
     return this.http
       .post<JWTAuthResponse>(`${this.endpoint}/login`, payload, { context: skipAuth() })
