@@ -39,7 +39,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           <tr>
             <th pSortableColumn="title">Sujet <p-sortIcon field="title" /></th>
             <th pSortableColumn="author">Doctorant <p-sortIcon field="author" /></th>
-            <th>Encadrant</th>
+            <th>Encadrement</th>
             <th pSortableColumn="status">Statut <p-sortIcon field="status" /></th>
             <th pSortableColumn="registrationYear">Inscription <p-sortIcon field="registrationYear" /></th>
             <th pSortableColumn="defenseDate">Soutenance <p-sortIcon field="defenseDate" /></th>
@@ -51,7 +51,10 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           <tr>
             <td class="admin-cell-wrap"><strong>{{ thesis.title }}</strong></td>
             <td>{{ thesis.author }}</td>
-            <td>{{ thesis.supervisor || '—' }}</td>
+            <td>
+              {{ thesis.supervisor || '—' }}
+              @if (thesis.coSupervisor) { <br /><small>Co-encadrant : {{ thesis.coSupervisor }}</small> }
+            </td>
             <td><p-tag [value]="statusLabels[thesis.status] || thesis.status" [severity]="thesis.status === 'DEFENDED' ? 'success' : 'info'" /></td>
             <td>{{ thesis.registrationYear || '—' }}</td>
             <td>{{ thesis.defenseDate ? (thesis.defenseDate | date: 'dd/MM/yyyy') : '—' }}</td>
@@ -78,7 +81,8 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
         <label class="admin-field"><span>Sujet *</span><textarea pTextarea formControlName="title" rows="2"></textarea></label>
         <div class="admin-form__grid">
           <label class="admin-field"><span>Doctorant *</span><input pInputText formControlName="author" /></label>
-          <label class="admin-field"><span>Encadrant</span><input pInputText formControlName="supervisor" /></label>
+          <label class="admin-field"><span>Encadrant principal</span><input pInputText formControlName="supervisor" /></label>
+          <label class="admin-field"><span>Co-encadrant</span><input pInputText formControlName="coSupervisor" /></label>
           <label class="admin-field"><span>Statut *</span>
             <p-select formControlName="status" [options]="statusOptions" optionLabel="label" optionValue="value" appendTo="body" />
           </label>
@@ -123,6 +127,7 @@ export class ThesesAdmin extends AdminCrudPage<ThesisDTO> {
     title: ['', Validators.required],
     author: ['', Validators.required],
     supervisor: [''],
+    coSupervisor: [''],
     status: ['ONGOING' as ThesisStatus, Validators.required],
     registrationYear: [null as number | null],
     defenseDate: [null as Date | null],
@@ -136,7 +141,7 @@ export class ThesesAdmin extends AdminCrudPage<ThesisDTO> {
   }
 
   protected matches(thesis: ThesisDTO, term: string): boolean {
-    return matchesSearch(term, thesis.title, thesis.author, thesis.supervisor, thesis.labAcronym, thesis.registrationYear,
+    return matchesSearch(term, thesis.title, thesis.author, thesis.supervisor, thesis.coSupervisor, thesis.labAcronym, thesis.registrationYear,
       thesis.status ? THESIS_STATUS_LABELS[thesis.status] : undefined);
   }
 
@@ -152,6 +157,7 @@ export class ThesesAdmin extends AdminCrudPage<ThesisDTO> {
       title: thesis.title ?? '',
       author: thesis.author ?? '',
       supervisor: thesis.supervisor ?? '',
+      coSupervisor: thesis.coSupervisor ?? '',
       status: thesis.status ?? 'ONGOING',
       registrationYear: thesis.registrationYear ?? null,
       defenseDate: parseIsoDate(thesis.defenseDate),
@@ -171,6 +177,7 @@ export class ThesesAdmin extends AdminCrudPage<ThesisDTO> {
       title: value.title?.trim(),
       author: value.author?.trim(),
       supervisor: value.supervisor?.trim() || undefined,
+      coSupervisor: value.coSupervisor?.trim() || undefined,
       status: value.status ?? 'ONGOING',
       registrationYear: value.registrationYear ?? null,
       defenseDate: defended ? toIsoDate(value.defenseDate) : null,

@@ -1,7 +1,7 @@
 <section class="internal-page">
   <app-page-hero
-    [title]="'Productions — ' + (selectedLab()?.titleFr || selectedLab()?.acronym || labCode())"
-    subtitle="Publications scientifiques, thèses, événements scientifiques et formations des laboratoires."
+    [title]="heroTitle()"
+    [subtitle]="config().subtitle"
     image="images/labs/lab1.webp"
     mobileImage="images/labs/lab1-mobile.webp"
   />
@@ -16,80 +16,38 @@
       }
     </nav>
 
-    <app-tabs [tabs]="tabs" [activeId]="activeTab()" (tabChange)="selectTab($event)" />
-    <app-filter-bar [fields]="filterFields()" [values]="filters()" (filterChange)="updateFilter($event)" />
+    @if (config().tabs.length > 0) {
+      <app-tabs [tabs]="config().tabs" [activeId]="activeTab()" (tabChange)="selectTab($event)" />
+    }
+    @if (filterFields().length > 0) {
+      <app-filter-bar [fields]="filterFields()" [values]="filters()" (filterChange)="updateFilter($event)" />
+    }
 
     @if (loading()) {
-      <app-spinner message="Chargement des productions..." />
+      <app-spinner message="Chargement..." />
     } @else if (error()) {
       <p class="internal-page__lead">{{ error() }}</p>
     } @else {
-      @switch (activeTab()) {
+      @switch (page()) {
         @case ('publications') {
-          @if (publicationSections().length === 0) {
-            <app-empty-state message="Aucune publication disponible pour ces filtres." />
+          @if (publicationCount() === 0) {
+            <app-empty-state [message]="publicationEmpty()" />
           }
-          @for (section of publicationSections(); track section.type) {
-            <section class="production-section">
-              <h2 class="production-section__title">{{ section.title }} <span>({{ section.count }})</span></h2>
-              @for (group of section.groups; track group.year) {
-                <section class="year-group">
-                  <h3>{{ group.year }}</h3>
-                  <ul class="production-items-grid">
-                    @for (item of group.entries; track item.id || item.title) {
-                      <li class="publication-row">
-                        <span>{{ publicationLine(item) }}</span>
-                        @if (support(item)) {
-                          <span class="publication-support">{{ support(item) }}</span>
-                        }
-                        @if (doiUrl(item.doi); as doiHref) {
-                          <span class="publication-sources">
-                            <a [href]="doiHref" target="_blank" rel="noopener noreferrer">
-                              <i class="pi pi-external-link"></i> {{ doiLabel(item.doi) ? 'DOI : ' + doiLabel(item.doi) : 'Source' }}
-                            </a>
-                          </span>
-                        }
-                      </li>
+          @for (group of publicationGroups(); track group.year) {
+            <section class="year-group">
+              <h3>{{ group.year }}</h3>
+              <ul class="production-items-grid">
+                @for (item of group.entries; track item.id || item.title) {
+                  <li class="publication-row">
+                    <span>{{ publicationLine(item) }}</span>
+                    @if (support(item)) {
+                      <span class="publication-support">{{ support(item) }}</span>
                     }
-                  </ul>
-                </section>
-              }
-            </section>
-          }
-        }
-
-        @case ('theses') {
-          @if (defendedTheses().length === 0 && ongoingTheses().length === 0) {
-            <app-empty-state message="Aucune thèse disponible pour ces filtres." />
-          }
-          @if (defendedTheses().length > 0) {
-            <section class="production-section">
-              <h2 class="production-section__title">Thèses soutenues <span>({{ defendedTheses().length }})</span></h2>
-              <ul class="production-items-grid">
-                @for (thesis of defendedTheses(); track thesis.id || thesis.title) {
-                  <li class="publication-row">
-                    <span><strong>{{ thesis.author }}</strong> — {{ thesis.title }}</span>
-                    <span class="publication-support">
-                      @if (thesis.supervisor) { Encadrant : {{ thesis.supervisor }} · }
-                      Soutenue le {{ thesis.defenseDate | date: 'dd/MM/yyyy' }}
-                    </span>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
-          @if (ongoingTheses().length > 0) {
-            <section class="production-section">
-              <h2 class="production-section__title">Thèses en cours <span>({{ ongoingTheses().length }})</span></h2>
-              <ul class="production-items-grid">
-                @for (thesis of ongoingTheses(); track thesis.id || thesis.title) {
-                  <li class="publication-row">
-                    <span><strong>{{ thesis.author }}</strong> — {{ thesis.title }}</span>
-                    @if (thesis.supervisor || thesis.registrationYear) {
-                      <span class="publication-support">
-                        @if (thesis.supervisor) { Encadrant : {{ thesis.supervisor }} }
-                        @if (thesis.supervisor && thesis.registrationYear) { · }
-                        @if (thesis.registrationYear) { Inscription en {{ thesis.registrationYear }} }
+                    @if (doiUrl(item.doi); as doiHref) {
+                      <span class="publication-sources">
+                        <a [href]="doiHref" target="_blank" rel="noopener noreferrer">
+                          <i class="pi pi-external-link"></i> {{ doiLabel(item.doi) ? 'DOI : ' + doiLabel(item.doi) : 'Source' }}
+                        </a>
                       </span>
                     }
                   </li>
@@ -100,59 +58,128 @@
         }
 
         @case ('evenements') {
-          @if (filteredEvents().length === 0) {
-            <app-empty-state message="Aucun événement scientifique pour ces filtres." />
+          @for (section of eventSections(); track section.type) {
+            <section class="production-section">
+              <h2 class="production-section__title">{{ section.title }} <span>({{ section.events.length }})</span></h2>
+              @if (section.events.length === 0) {
+                <p class="production-section__empty">{{ section.empty }}</p>
+              } @else {
+                <ul class="production-items-grid">
+                  @for (event of section.events; track event.id || event.title) {
+                    <li class="publication-row production-card">
+                      <span class="production-card__meta">
+                        {{ event.startDate | date: 'dd/MM/yyyy' }}@if (eventEnd(event); as end) { – {{ end | date: 'dd/MM/yyyy' }} }
+                        @if (event.location) { · {{ event.location }} }
+                      </span>
+                      <strong>{{ event.title }}</strong>
+                      @if (event.organizers) {
+                        <span class="publication-support">Organisation : {{ event.organizers }}</span>
+                      }
+                      @if (event.description) {
+                        <span>{{ event.description }}</span>
+                      }
+                      @if (event.link) {
+                        <span class="publication-sources">
+                          <a [href]="event.link" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link"></i> Site de l’événement</a>
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
           }
-          <ul class="production-items-grid">
-            @for (event of filteredEvents(); track event.id || event.title) {
-              <li class="publication-row production-card">
-                <span class="production-card__meta">
-                  <span class="production-card__tag">{{ eventTypeLabels[event.type || ''] || event.type }}</span>
-                  {{ event.startDate | date: 'dd/MM/yyyy' }}@if (eventEnd(event); as end) { – {{ end | date: 'dd/MM/yyyy' }} }
-                  @if (event.location) { · {{ event.location }} }
-                </span>
-                <strong>{{ event.title }}</strong>
-                @if (event.organizers) {
-                  <span class="publication-support">Organisation : {{ event.organizers }}</span>
-                }
-                @if (event.description) {
-                  <span>{{ event.description }}</span>
-                }
-                @if (event.link) {
-                  <span class="publication-sources">
-                    <a [href]="event.link" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link"></i> Site de l’événement</a>
-                  </span>
-                }
-              </li>
-            }
-          </ul>
         }
 
         @case ('formations') {
-          @if (filteredFormations().length === 0) {
-            <app-empty-state message="Aucune formation pour ces filtres." />
-          }
-          <ul class="production-items-grid">
-            @for (formation of filteredFormations(); track formation.id || formation.title) {
-              <li class="publication-row production-card">
-                <span class="production-card__meta">
-                  <span class="production-card__tag">{{ formationTypeLabels[formation.type || ''] || formation.type }}</span>
-                  {{ formationMeta(formation) }}
-                </span>
-                <strong>{{ formation.title }}</strong>
-                @if (formation.description) {
-                  <span>{{ formation.description }}</span>
-                }
-                @if (formation.link) {
-                  <span class="publication-sources">
-                    <a [href]="formation.link" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link"></i> Programme et préinscription</a>
-                  </span>
-                }
-              </li>
+          @if (activeTab() === 'masters') {
+            @if (masters().length === 0 && otherFormations().length === 0) {
+              <app-empty-state message="Aucun master rattaché à ce laboratoire." />
             }
-          </ul>
+            @if (masters().length > 0) {
+              <ul class="production-items-grid">
+                @for (formation of masters(); track formation.id || formation.title) {
+                  <ng-container *ngTemplateOutlet="formationCard; context: { $implicit: formation }" />
+                }
+              </ul>
+            }
+            @if (otherFormations().length > 0) {
+              <section class="production-section">
+                <h2 class="production-section__title">Autres formations <span>({{ otherFormations().length }})</span></h2>
+                <ul class="production-items-grid">
+                  @for (formation of otherFormations(); track formation.id || formation.title) {
+                    <ng-container *ngTemplateOutlet="formationCard; context: { $implicit: formation }" />
+                  }
+                </ul>
+              </section>
+            }
+          } @else {
+            @if (doctoralFormations().length > 0) {
+              <ul class="production-items-grid">
+                @for (formation of doctoralFormations(); track formation.id || formation.title) {
+                  <ng-container *ngTemplateOutlet="formationCard; context: { $implicit: formation }" />
+                }
+              </ul>
+            }
+            @if (defendedTheses().length === 0 && ongoingTheses().length === 0) {
+              <app-empty-state message="Aucune thèse pour ces filtres." />
+            }
+            @if (defendedTheses().length > 0) {
+              <section class="production-section">
+                <h2 class="production-section__title">Thèses soutenues <span>({{ defendedTheses().length }})</span></h2>
+                <ul class="production-items-grid">
+                  @for (thesis of defendedTheses(); track thesis.id || thesis.title) {
+                    <li class="publication-row">
+                      <span><strong>{{ thesis.author }}</strong> — {{ thesis.title }}</span>
+                      <span class="publication-support">
+                        @if (supervision(thesis); as sup) { {{ sup }} · }
+                        Soutenue le {{ thesis.defenseDate | date: 'dd/MM/yyyy' }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+            @if (ongoingTheses().length > 0) {
+              <section class="production-section">
+                <h2 class="production-section__title">Thèses en cours <span>({{ ongoingTheses().length }})</span></h2>
+                <ul class="production-items-grid">
+                  @for (thesis of ongoingTheses(); track thesis.id || thesis.title) {
+                    <li class="publication-row">
+                      <span><strong>{{ thesis.author }}</strong> — {{ thesis.title }}</span>
+                      @if (supervision(thesis) || thesis.registrationYear) {
+                        <span class="publication-support">
+                          {{ supervision(thesis) }}
+                          @if (supervision(thesis) && thesis.registrationYear) { · }
+                          @if (thesis.registrationYear) { Inscription en {{ thesis.registrationYear }} }
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          }
         }
       }
     }
   </div>
 </section>
+
+<ng-template #formationCard let-formation>
+  <li class="publication-row production-card">
+    <span class="production-card__meta">
+      <span class="production-card__tag">{{ formationTypeLabels[formation.type || ''] || formation.type }}</span>
+      {{ formationMeta(formation) }}
+    </span>
+    <strong>{{ formation.title }}</strong>
+    @if (formation.description) {
+      <span>{{ formation.description }}</span>
+    }
+    @if (formation.link) {
+      <span class="publication-sources">
+        <a [href]="formation.link" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link"></i> Programme et préinscription</a>
+      </span>
+    }
+  </li>
+</ng-template>

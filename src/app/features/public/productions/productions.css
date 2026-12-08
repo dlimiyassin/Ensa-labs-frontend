@@ -130,3 +130,9 @@
   font-weight: 600;
   font-size: .8rem;
 }
+
+.production-section__empty {
+  margin: 0;
+  color: var(--text-color-secondary, #64748b);
+  font-size: .92rem;
+}

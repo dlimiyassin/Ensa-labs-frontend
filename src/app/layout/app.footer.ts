@@ -37,7 +37,7 @@ import { RouterModule } from '@angular/router';
   <span class="footer-col-title">Accueil</span>
   <a class="footer-link" routerLink="/" fragment="labs">Structures de recherche</a>
   <a class="footer-link" routerLink="/" fragment="axes">Domaines de recherche</a>
-  <a class="footer-link" routerLink="/production/publications">Publications récentes</a>
+  <a class="footer-link" routerLink="/publications">Publications récentes</a>
 </div>
 
 <div class="footer-col">
@@ -45,17 +45,19 @@ import { RouterModule } from '@angular/router';
   @for (lab of labs(); track lab.acronym) {
     <a class="footer-link" [routerLink]="['/laboratoires', lab.acronym]">{{ lab.acronym }}</a>
   }
-  <a class="footer-link" routerLink="/production/publications">Productions scientifiques</a>
 </div>
 
 <div class="footer-col">
-  <span class="footer-col-title">collaborations</span>
-  <a class="footer-link" routerLink="/partenariats">Partenariats de recherche</a>
-  <a class="footer-link" routerLink="/partenariats/industriels">Partenariats industriels</a>
+  <span class="footer-col-title">Production</span>
+  <a class="footer-link" routerLink="/publications">Publications</a>
+  <a class="footer-link" routerLink="/evenements">Événements scientifiques</a>
+  <a class="footer-link" routerLink="/formations">Formations</a>
 </div>
 
 <div class="footer-col">
   <span class="footer-col-title">Ressources</span>
+  <a class="footer-link" routerLink="/partenariats">Partenariats de recherche</a>
+  <a class="footer-link" routerLink="/partenariats/industriels">Partenariats industriels</a>
   <a class="footer-link" routerLink="/ressources/equipements">Équipements</a>
   <a class="footer-link" routerLink="/ressources/competences">Compétences</a>
 </div>

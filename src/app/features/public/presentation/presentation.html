@@ -110,15 +110,15 @@
   <section class="home-section publications-section" id="publications">
     <div class="section-heading" appViewportAnimate="fadeIn" [appViewportAnimateDuration]="450">
       <div class="section-label">Production scientifique</div>
-      <h2><a [routerLink]="['/production/publications']">Publications <span>→</span></a></h2>
+      <h2><a [routerLink]="['/publications']">Publications <span>→</span></a></h2>
       <p>Sélection des publications les plus récentes issues des laboratoires.</p>
-      <app-section-link to="/production/publications" label="Voir plus" />
+      <app-section-link to="/publications" label="Voir plus" />
     </div>
 
     <div class="publications-list" appViewportAnimate="fadeIn" [appViewportAnimateDuration]="450">
       @if (publicationsReady()) {
         @for (publication of latestPublications(); track publication.id) {
-          <article class="publication-row" [routerLink]="['/production/publications']">
+          <article class="publication-row" [routerLink]="['/publications']">
             <h3>{{ publication.title }}</h3>
             <p>{{ publication.meta }}</p>
             <span>{{ publication.year || 'N/A' }}</span>

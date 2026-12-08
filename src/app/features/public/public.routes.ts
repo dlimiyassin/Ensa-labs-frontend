@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { Presentation } from './presentation/presentation';
 import { LabPresentation } from './laboratoires/lab-presentation/lab-presentation';
 import { Productions } from './productions/productions';
@@ -21,14 +22,15 @@ export const PUBLIC_ROUTES: Routes = [
     ]
   },
 
-  // Production: /production/publications|theses|evenements|formations open that tab of the first lab
-  { path: 'production', redirectTo: 'production/publications', pathMatch: 'full' },
+  // Publications, events and formations of a lab: one page each, the lab in the address
+  ...(['publications', 'evenements', 'formations'] as const).flatMap((page) => [
+    { path: page, component: Productions, data: { page } },
+    { path: `${page}/:code`, component: Productions, data: { page } }
+  ]),
 
-  // Production (global)
-  {
-    path: 'production/:code',
-    component: Productions
-  },
+  // Former "Production" page: /production/:lab#tab or /production/theses...
+  { path: 'production', redirectTo: legacyProductionRedirect, pathMatch: 'full' },
+  { path: 'production/:code', redirectTo: legacyProductionRedirect },
 
   // Resources (global)
   {
@@ -49,3 +51,24 @@ export const PUBLIC_ROUTES: Routes = [
   }
 
 ];
+
+/**
+ * Sends an address of the former "Production" page to the page that now holds its content:
+ * theses are under Formations > Formations doctorales.
+ */
+function legacyProductionRedirect({ params, fragment }: { params: Record<string, string>; fragment: string | null }) {
+  const code = (params['code'] ?? '').toLowerCase();
+  const tab = (['publications', 'communications', 'theses', 'evenements', 'formations'].includes(code) ? code : fragment ?? '').toLowerCase();
+  const lab = ['publications', 'communications', 'theses', 'evenements', 'formations'].includes(code) ? [] : [params['code']].filter(Boolean);
+  const router = inject(Router);
+  switch (tab) {
+    case 'theses':
+      return router.createUrlTree(['/formations', ...lab], { fragment: 'doctorat' });
+    case 'evenements':
+      return router.createUrlTree(['/evenements', ...lab]);
+    case 'formations':
+      return router.createUrlTree(['/formations', ...lab]);
+    default:
+      return router.createUrlTree(['/publications', ...lab]);
+  }
+}

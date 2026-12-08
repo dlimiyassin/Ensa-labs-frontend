@@ -71,7 +71,7 @@ export const EVENT_TYPE_LABELS: Record<ScientificEventType, string> = {
   CONFERENCE: 'Conférence',
   SEMINAR: 'Séminaire',
   WORKSHOP: 'Workshop',
-  STUDY_DAY: "Journée d'étude"
+  DOCTORAL_DAY: 'Journée doctorale'
 };
 
 export const FORMATION_TYPE_LABELS: Record<FormationType, string> = {

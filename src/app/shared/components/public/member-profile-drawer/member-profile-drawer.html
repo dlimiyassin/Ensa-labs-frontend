@@ -63,8 +63,8 @@
       }
 
       @if (m.labAcronym) {
-        <a class="profile__link" [routerLink]="['/production', m.labAcronym]" (click)="visible.set(false)">
-          Voir la production scientifique du laboratoire <i class="pi pi-arrow-right"></i>
+        <a class="profile__link" [routerLink]="['/publications', m.labAcronym]" (click)="visible.set(false)">
+          Voir les publications du laboratoire <i class="pi pi-arrow-right"></i>
         </a>
       }
     </div>

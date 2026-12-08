@@ -38,6 +38,17 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
           @let expanded = expandedMobileItem() === item.title;
           @let desktopExpanded = openDesktopItem() === item.title;
           @let dropdownId = 'public-nav-dropdown-' + $index;
+          @if (item.route && item.sections.length === 0) {
+            <!-- Direct link: no menu, one click (the two copies are the desktop and mobile styles). -->
+            <div class="nav-item">
+              <a class="nav-link desktop-nav-link" [routerLink]="item.route" [class.active]="isItemActive(item)" (click)="closeMenus()">
+                <span class="nav-title">{{ item.title }}</span>
+              </a>
+              <a class="nav-link mobile-nav-link" [routerLink]="item.route" [class.active]="isItemActive(item)" (click)="closeMenus()">
+                <span>{{ item.title }}</span>
+              </a>
+            </div>
+          } @else {
           <div class="nav-item" [class.is-expanded]="expanded" [class.is-desktop-expanded]="desktopExpanded"
                (pointerenter)="hoverDesktopItem($event, item.title)"
                (pointerleave)="leaveDesktopItem(item.title)"
@@ -90,6 +101,7 @@ import { LabDirectoryService } from '../core/services/lab-directory.service';
               }
             </div>
           </div>
+          }
         }
       </div>
 
@@ -191,15 +203,24 @@ export class AppNavbar {
     this.expandedMobileItem.set(null);
   }
 
-  /** One entry per lab; a short status line while the list is loading or unavailable. */
+  /** One entry per lab with the parts of its page; a short status line while the list is loading or unavailable. */
   private labSections(): NavSection[] {
     const labs = this.labDirectory.labs();
     if (labs.length > 0) {
-      return labs.map((lab) => ({
-        label: lab.acronym,
-        subLabel: lab.shortTitle,
-        subLinks: [{ label: lab.acronym, route: `/laboratoires/${lab.acronym}` }]
-      }));
+      return labs.map((lab) => {
+        const route = `/laboratoires/${lab.acronym}`;
+        return {
+          label: lab.acronym,
+          subLabel: lab.shortTitle ? `${lab.acronym} — ${lab.shortTitle}` : lab.acronym,
+          subLinks: [
+            { label: 'Présentation', route },
+            { label: 'Conseil du laboratoire', route, fragment: 'direction' },
+            { label: 'Membres', route, fragment: 'membres' },
+            { label: 'Équipes', route, fragment: 'equipes' },
+            { label: 'Axes', route, fragment: 'axes' }
+          ]
+        };
+      });
     }
     const status = this.labDirectory.loaded() ? 'Aucun laboratoire disponible' : 'Chargement…';
     return [{ label: 'status', subLabel: status }];
@@ -217,40 +238,36 @@ export class AppNavbar {
 
   private readonly staticNavItems: NavItem[] = [
     {
-      title: 'PRODUCTION',
-      activePrefix: '/production',
+      title: 'PUBLICATIONS',
+      activePrefix: '/publications',
       sections: [
         {
-          label: 'Scientifique',
+          label: 'Publications',
           links: [
-            { label: 'Publications scientifiques', route: '/production/publications' },
-            { label: 'Thèses', route: '/production/theses' },
-            { label: 'Événements scientifiques', route: '/production/evenements' },
-            { label: 'Formations', route: '/production/formations' }
+            { label: 'Livres', route: '/publications', fragment: 'livres' },
+            { label: 'Chapitres / Conférences', route: '/publications', fragment: 'chapitres' },
+            { label: 'Articles scientifiques', route: '/publications', fragment: 'articles' }
           ]
         }
       ]
     },
-
-    {
-      title: 'COLLABORATIONS',
-      sections: [
-        {
-          label: 'Partenariats',
-          links: [
-            { label: 'Partenariats de recherche', route: '/partenariats' },
-            { label: 'Partenariats industriels', route: '/partenariats/industriels' }
-          ]
-        }
-      ]
-    },
-
+    { title: 'ÉVÉNEMENTS', route: '/evenements', activePrefix: '/evenements', sections: [] },
+    { title: 'FORMATIONS', route: '/formations', activePrefix: '/formations', sections: [] },
     {
       title: 'RESSOURCES',
       sections: [
         {
-          label: 'Laboratoires',
-          links: [
+          label: 'Partenariats',
+          subLabel: 'Partenariats',
+          subLinks: [
+            { label: 'De recherche', route: '/partenariats' },
+            { label: 'Industriels', route: '/partenariats/industriels' }
+          ]
+        },
+        {
+          label: 'Moyens',
+          subLabel: 'Moyens',
+          subLinks: [
             { label: 'Équipements', route: '/ressources/equipements' },
             { label: 'Compétences', route: '/ressources/competences' }
           ]

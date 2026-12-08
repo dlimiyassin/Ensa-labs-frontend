@@ -2,7 +2,7 @@ export type UserStatus = 'ACTIF' | 'EN_ATTENTE' | 'BLOQUE';
 /** ARTICLE: journal article · BOOK: book · CHAPTER_CONFERENCE: book chapter or conference paper. */
 export type PublicationType = 'ARTICLE' | 'BOOK' | 'CHAPTER_CONFERENCE';
 export type ThesisStatus = 'ONGOING' | 'DEFENDED';
-export type ScientificEventType = 'CONFERENCE' | 'SEMINAR' | 'WORKSHOP' | 'STUDY_DAY';
+export type ScientificEventType = 'CONFERENCE' | 'SEMINAR' | 'WORKSHOP' | 'DOCTORAL_DAY';
 export type FormationType = 'FORMATION_CONTINUE' | 'FORMATION_INITIALE' | 'ATELIER';
 export type FormationLevel = 'LICENCE' | 'MASTER' | 'CYCLE_INGENIEUR' | 'DOCTORAT' | 'AUTRE';
 /** Review state: only VALIDATED records are shown on the public website. */
@@ -127,6 +127,8 @@ export interface ThesisDTO {
   defenseDate?: string | null;
   /** Supervisor ("encadrant"). */
   supervisor?: string;
+  /** Co-supervisor ("co-encadrant"), in addition to the main supervisor. */
+  coSupervisor?: string;
   labAcronym?: string;
 }
 

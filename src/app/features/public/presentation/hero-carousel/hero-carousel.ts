@@ -41,7 +41,7 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
       alt: 'S\u00e9minaire de recherche pr\u00e9sent\u00e9 devant des doctorants et \u00e9tudiants',
       title: 'Une recherche partag\u00e9e et transmise',
       ctaLabel: 'Voir les publications',
-      ctaRoute: '/production/publications'
+      ctaRoute: '/publications'
     },
     {
       image: 'images/home/lab-supervision.jpg',
