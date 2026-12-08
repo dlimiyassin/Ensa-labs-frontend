@@ -89,52 +89,49 @@ export class Signin {
     {
       label: 'Directeurs de laboratoire',
       accounts: [
-        { username: 'allaoui.rabha' },
+        { username: 'rabha.allaoui' },
         { username: 'soufiane.belhouideg' }
+      ]
+    },
+    {
+      label: 'Directeurs adjoints',
+      accounts: [
+        { username: 'mohamed.el alaoui' },
+        { username: 'aziz.hirri' }
       ]
     },
     {
       label: "Chefs d'équipe",
       accounts: [
-        { username: 'salwa.tsouli sarhir' },
-        { username: 'taj eddine.khalili' }
+        { username: 'taj eddine.khalili' },
+        { username: 'salwa.tsouli sarhir' }
       ]
     },
     {
       label: 'Chercheurs — LaRESI',
       accounts: [
-        { username: 'el alaoui.mohamed' },
-        { username: 'achkari begdouri.oussama' },
-        { username: 'aouraghe.ibtissam' },
-        { username: 'bakhadach.idris' },
-        { username: 'bouaouid.mohamed' },
-        { username: 'bouikhalene.belaid' },
-        { username: 'elbaghazaoui.bahaa eddine' },
-        { username: 'ennahbaoui.mohamed' },
-        { username: 'esswidi.ayoub' },
-        { username: 'gouskir.mohamed' },
-        { username: 'hachimi.abdelfattah' },
-        { username: 'hassoune.abdelilah' },
-        { username: 'hidki.rachid' },
-        { username: 'ouanan.hamid' },
-        { username: 'ounachad.khalid' },
-        { username: 'sadiki.hamid' },
-        { username: 'tannouch.adil' }
+        { username: 'bahaa eddine.elbaghazaoui' },
+        { username: 'hamza.touil' },
+        { username: 'hamid.sadiki' },
+        { username: 'hamid.ouanan' },
+        { username: 'khalid.ounachad' }
       ]
     },
     {
       label: 'Chercheurs — LRSTA',
       accounts: [
-        { username: 'aziz.hirri' },
-        { username: 'ayoub.hallouti' },
-        { username: 'hasna.chakir' },
-        { username: 'ismail.ezzaraa' },
-        { username: 'kaab.mohamed' },
         { username: 'mostapha.oulcaid' },
-        { username: 'sabil.mohamed' },
-        { username: 'siham.ourouadi' },
-        { username: 'soukaina.essaghir' },
-        { username: 'yahya.rokni' }
+        { username: 'hasna.chakir' },
+        { username: 'karim.lahlou' }
+      ]
+    },
+    {
+      label: 'Doctorants',
+      accounts: [
+        { username: 'hajar.abdeljalili' },
+        { username: 'abdelaati.bourzik' },
+        { username: 'abderrazzak.ait ouaddi' },
+        { username: 'abdelhak.ouzguid' }
       ]
     }
   ];

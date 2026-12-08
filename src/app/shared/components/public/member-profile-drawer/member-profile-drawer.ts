@@ -9,13 +9,21 @@ const GRADES: Record<string, string> = {
   MCH: 'Maître de conférences habilité',
   MCA: 'Maître de conférences',
   PA: 'Professeur assistant',
+  DOCTORANT: 'Doctorant',
+  ADMINISTRATIF: 'Personnel administratif',
   OTHER: 'Autre'
+};
+
+const ASSOCIATIONS: Record<string, string> = {
+  PERMANENT: 'Membre permanent',
+  ASSOCIATED: 'Membre associé',
+  DOCTORANT: 'Doctorant',
+  ADMINISTRATIF: 'Personnel administratif'
 };
 
 const ROLES_IN_LAB: Record<string, string> = {
   DIRECTEUR: 'Directeur du laboratoire',
   DIRECTEUR_ADJOINT: 'Directeur adjoint',
-  MANAGEMENT_COMMITTEE: 'Membre du comité de gestion',
   MEMBER: 'Membre'
 };
 
@@ -44,7 +52,9 @@ export class MemberProfileDrawerComponent {
     const role = this.member()?.roleInLab;
     return role && role !== 'MEMBER' ? ROLES_IN_LAB[role] ?? role : '';
   });
-  protected readonly association = computed(() => this.member()?.associationType === 'ASSOCIATED' ? 'Membre associé' : 'Membre permanent');
+  protected readonly association = computed(() => ASSOCIATIONS[this.member()?.associationType ?? 'PERMANENT'] ?? '');
+  /** The grade line repeats the badge for doctoral and administrative members: shown for the others only. */
+  protected readonly showGrade = computed(() => !!this.grade() && this.grade() !== this.association());
   protected readonly teams = computed(() => {
     const id = this.member()?.id;
     if (!id) return [];
@@ -52,5 +62,5 @@ export class MemberProfileDrawerComponent {
       .filter((team) => team.responsable?.id === id || (team.members ?? []).some((member) => member.id === id))
       .map((team) => ({ name: team.name ?? '', leader: team.responsable?.id === id }));
   });
-  protected readonly phdStudents = computed(() => this.member()?.phdStudents ?? []);
+  protected readonly doctorants = computed(() => this.member()?.doctorants ?? []);
 }

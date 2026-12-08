@@ -77,12 +77,17 @@ export class DashboardHome {
     const s = this.stats();
     const manager = this.auth.hasAnyRole(['ROLE_SUPER_ADMIN', 'ROLE_LAB_DIRECTOR']);
     const link = (route: string) => (manager ? route : undefined);
+    const editor = (route: string) => (this.auth.hasAnyRole(['ROLE_SUPER_ADMIN', 'ROLE_LAB_DIRECTOR', 'ROLE_TEAM_LEADER']) ? route : undefined);
     const cards: StatCard[] = [
       { label: 'Membres', value: s?.members ?? 0, icon: 'pi pi-users', route: link('/private/membres') },
       { label: 'Équipes', value: s?.equipes ?? 0, icon: 'pi pi-sitemap', route: link('/private/equipes') },
-      { label: 'Publications', value: s?.publications ?? 0, icon: 'pi pi-book', route: '/private/publications' },
-      { label: 'Communications', value: s?.communications ?? 0, icon: 'pi pi-megaphone', route: '/private/publications' },
-      { label: 'Thèses', value: s?.theses ?? 0, icon: 'pi pi-graduation-cap', route: this.auth.hasAnyRole(['ROLE_SUPER_ADMIN', 'ROLE_LAB_DIRECTOR', 'ROLE_TEAM_LEADER']) ? '/private/theses' : undefined },
+      { label: 'Articles', value: s?.articles ?? 0, icon: 'pi pi-book', route: '/private/publications' },
+      { label: 'Livres', value: s?.books ?? 0, icon: 'pi pi-bookmark', route: '/private/publications' },
+      { label: 'Chapitres / Conférences', value: s?.chapters ?? 0, icon: 'pi pi-megaphone', route: '/private/publications' },
+      { label: 'Thèses en cours', value: s?.thesesOngoing ?? 0, icon: 'pi pi-graduation-cap', route: editor('/private/theses') },
+      { label: 'Thèses soutenues', value: s?.thesesDefended ?? 0, icon: 'pi pi-verified', route: editor('/private/theses') },
+      { label: 'Événements', value: s?.events ?? 0, icon: 'pi pi-calendar', route: editor('/private/evenements') },
+      { label: 'Formations', value: s?.formations ?? 0, icon: 'pi pi-briefcase', route: editor('/private/formations') },
       { label: 'Collaborations', value: s?.collaborations ?? 0, icon: 'pi pi-globe', route: link('/private/collaborations') },
       { label: 'Équipements', value: s?.equipments ?? 0, icon: 'pi pi-box', route: link('/private/ressources') },
       { label: 'Compétences', value: s?.competences ?? 0, icon: 'pi pi-star', route: link('/private/ressources') }

@@ -6,7 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 
 import { LabsService } from '../../../../core/services/labs.service';
-import { AssociationType, ComiteGestionMembreDTO, LabDTO, MemberDTO } from '../../../../core/models/api.models';
+import { AssociationType, LabDTO, MemberDTO } from '../../../../core/models/api.models';
 import { PageHeroComponent } from '../../../../shared/components/page-hero/page-hero';
 import { SectionTitleComponent } from '../../../../shared/components/public/section-title/section-title';
 import { EmptyStateComponent } from '../../../../shared/components/public/empty-state/empty-state';
@@ -19,10 +19,21 @@ import { FilesService } from '../../../../core/services/files.service';
 
 type LabTab = 'direction' | 'members' | 'equipes' | 'axes';
 
+/** Grades shown on a card: the academic grade, or "Doctorant" / "Administratif". */
+function gradeLabel(grade: string | null | undefined): string {
+  switch (grade) {
+    case 'DOCTORANT': return 'Doctorant';
+    case 'ADMINISTRATIF': return 'Administratif';
+    case 'OTHER': return '';
+    default: return (grade ?? '').trim();
+  }
+}
+
 interface MemberCardModel {
   name: string;
   grade: string;
   speciality: string;
+  email: string;
   role: string;
   avatar: string;
   /** Source member, used to open the profile drawer. */
@@ -69,7 +80,7 @@ export class LabPresentation {
   protected readonly profileVisible = signal(false);
 
   protected readonly tabs: readonly TabItem[] = [
-    { id: 'direction', label: 'Direction' },
+    { id: 'direction', label: 'Conseil du laboratoire' },
     { id: 'members', label: 'Membres' },
     { id: 'equipes', label: 'Équipes' },
     { id: 'axes', label: 'Axes' }
@@ -123,8 +134,10 @@ export class LabPresentation {
     this.reloadLab.next();
   }
 
-  protected readonly permanentMembers = computed(() => this.membersByAssociation('PERMENANET'));
+  protected readonly permanentMembers = computed(() => this.membersByAssociation('PERMANENT'));
   protected readonly associatedMembers = computed(() => this.membersByAssociation('ASSOCIATED'));
+  protected readonly doctorantMembers = computed(() => this.membersByAssociation('DOCTORANT'));
+  protected readonly administrativeMembers = computed(() => this.membersByAssociation('ADMINISTRATIF'));
 
   protected readonly teams = computed<TeamModel[]>(() => (this.lab()?.equipes ?? [])
     .map((team) => ({
@@ -157,30 +170,6 @@ export class LabPresentation {
   protected readonly hasAxes = computed(() => this.directAxes().length > 0 || this.groupedAxesFromTeams().length > 0);
   protected readonly hasThemes = computed(() => this.thematiques().length > 0 || this.groupedThemesFromTeams().length > 0);
 
-  protected readonly committee = computed(() => {
-    const grouped = new Map<string, { roles: Set<string>; seat: ComiteGestionMembreDTO }>();
-
-    for (const seat of this.lab()?.comiteGestion ?? []) {
-      const card = this.toCommitteeCard(seat);
-      if (!card.name) continue;
-
-      if (!grouped.has(card.name)) {
-        grouped.set(card.name, { roles: new Set<string>(), seat });
-      }
-
-      if (card.role) {
-        grouped.get(card.name)?.roles.add(card.role);
-      }
-    }
-
-    return Array.from(grouped.entries()).map(([name, { roles, seat }]) => ({
-      name,
-      roles: Array.from(roles).join(', '),
-      avatar: this.avatarOf(seat.image),
-      member: this.findLabMember(seat.memberId)
-    }));
-  });
-
   /** Accreditation period of the lab, e.g. "2023 – 2027". */
   protected readonly accreditation = computed(() => {
     const start = this.lab()?.accreditationStart;
@@ -189,17 +178,24 @@ export class LabPresentation {
     return { start: start ?? null, end: end ?? null, active: !end || new Date(end) >= new Date() };
   });
 
-  protected readonly direction = computed(() => {
-    const directors = [
-      this.toDirectionCard(this.lab()?.directeur, 'Directeur'),
-      this.toDirectionCard(this.lab()?.directeurAdjoint, 'Directeur adjoint')
+  /**
+   * Conseil du laboratoire: the director, the deputy, two permanent teacher-researchers elected by
+   * their peers and one representative of the doctoral students.
+   */
+  protected readonly council = computed(() => {
+    const lab = this.lab();
+    const seats = [
+      this.toMemberCard(lab?.directeur, 'Directeur'),
+      this.toMemberCard(lab?.directeurAdjoint, 'Directeur adjoint'),
+      ...(lab?.conseilEnseignants ?? []).map((member) => this.toMemberCard(member, 'Enseignant-chercheur élu')),
+      this.toMemberCard(lab?.representantDoctorants, 'Représentant des doctorants')
     ];
-    return directors.filter((member) => !!member.name);
+    return seats.filter((member) => !!member.name);
   });
 
   protected readonly hasAbout = computed(() => {
     const entity = this.lab();
-    return Boolean(entity?.titleFr || entity?.acronym || entity?.university || entity?.program);
+    return Boolean(entity?.description || entity?.titleFr || entity?.acronym || entity?.university || entity?.program);
   });
 
   protected openProfile(member: MemberDTO | null): void {
@@ -252,7 +248,7 @@ export class LabPresentation {
   private membersByAssociation(type: AssociationType): MemberCardModel[] {
     return (this.lab()?.members ?? [])
       .filter((member) => member.associationType === type)
-      .map((member) => this.toMemberCard(member, member.associationType === 'PERMENANET' ? 'Permanent' : 'Associé'))
+      .map((member) => this.toMemberCard(member))
       .filter((member) => !!member.name);
   }
 
@@ -260,23 +256,13 @@ export class LabPresentation {
     const full = this.findLabMember(member?.id) ?? member ?? null;
     return {
       name: `${full?.firstName ?? ''} ${full?.lastName ?? ''}`.trim(),
-      grade: (full?.grade ?? '').trim(),
+      grade: gradeLabel(full?.grade),
       speciality: (full?.speciality ?? '').trim(),
+      email: (full?.email ?? '').trim(),
       role,
       avatar: this.avatarOf(full?.image),
       member: full
     };
-  }
-
-  protected toCommitteeCard(member: ComiteGestionMembreDTO): { name: string; role: string } {
-    return {
-      name: (member.nomEnseignant ?? '').trim(),
-      role: (member.roleComite ?? '').trim()
-    };
-  }
-
-  protected toDirectionCard(member: MemberDTO | null | undefined, role: string): MemberCardModel {
-    return this.toMemberCard(member, role);
   }
 
   private avatarOf(image: string | null | undefined): string {

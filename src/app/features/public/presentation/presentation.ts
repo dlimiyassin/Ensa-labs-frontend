@@ -125,7 +125,7 @@ export class Presentation implements AfterViewInit, OnDestroy {
         id: item.id ?? `${item.title ?? 'publication'}-${item.publicationYear ?? 'na'}`,
         title: (item.title ?? 'Sans titre').trim(),
         year: item.publicationYear ?? null,
-        meta: (item.journal ?? item.conference ?? 'Publication scientifique').trim()
+        meta: (item.journal ?? item.containerTitle ?? item.publisher ?? 'Publication scientifique').trim()
       })));
 
   constructor() {

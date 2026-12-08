@@ -21,7 +21,7 @@ export const PUBLIC_ROUTES: Routes = [
     ]
   },
 
-  // Production: /production/publications|communications|theses open that tab of the first lab
+  // Production: /production/publications|theses|evenements|formations open that tab of the first lab
   { path: 'production', redirectTo: 'production/publications', pathMatch: 'full' },
 
   // Production (global)

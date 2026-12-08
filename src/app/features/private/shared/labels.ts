@@ -5,10 +5,14 @@ import {
   CollaborationType,
   CompetenceType,
   EquipmentCategory,
+  FormationLevel,
+  FormationType,
   MemberGrade,
   PublicationStatus,
   PublicationType,
   RoleInLab,
+  ScientificEventType,
+  ThesisStatus,
   UserStatus
 } from '../../../core/models/api.models';
 
@@ -25,7 +29,8 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   ROLE_SUPER_ADMIN: 'Super administrateur',
   ROLE_LAB_DIRECTOR: 'Directeur de laboratoire',
   ROLE_TEAM_LEADER: "Chef d'équipe",
-  ROLE_RESEARCHER: 'Chercheur'
+  ROLE_RESEARCHER: 'Chercheur',
+  ROLE_DOCTORANT: 'Doctorant'
 };
 
 export const GRADE_LABELS: Record<MemberGrade, string> = {
@@ -33,26 +38,54 @@ export const GRADE_LABELS: Record<MemberGrade, string> = {
   MCA: 'MCA',
   MCH: 'MCH',
   PA: 'PA',
+  DOCTORANT: 'Doctorant',
+  ADMINISTRATIF: 'Administratif',
   OTHER: 'Autre'
 };
 
 export const ASSOCIATION_LABELS: Record<AssociationType, string> = {
-  PERMENANET: 'Permanent',
-  ASSOCIATED: 'Associé'
+  PERMANENT: 'Permanent',
+  ASSOCIATED: 'Associé',
+  DOCTORANT: 'Doctorant',
+  ADMINISTRATIF: 'Administratif'
 };
 
 export const ROLE_IN_LAB_LABELS: Record<RoleInLab, string> = {
   DIRECTEUR: 'Directeur',
   DIRECTEUR_ADJOINT: 'Directeur adjoint',
-  MANAGEMENT_COMMITTEE: 'Comité de gestion',
   MEMBER: 'Membre'
 };
 
 export const PUBLICATION_TYPE_LABELS: Record<PublicationType, string> = {
-  JOURNAL: 'Article de revue',
+  ARTICLE: 'Article',
+  BOOK: 'Livre',
+  CHAPTER_CONFERENCE: 'Chapitre / Conférence'
+};
+
+export const THESIS_STATUS_LABELS: Record<ThesisStatus, string> = {
+  ONGOING: 'En cours',
+  DEFENDED: 'Soutenue'
+};
+
+export const EVENT_TYPE_LABELS: Record<ScientificEventType, string> = {
   CONFERENCE: 'Conférence',
-  BOOK: 'Livre / chapitre',
-  COMMUNICATION: 'Communication'
+  SEMINAR: 'Séminaire',
+  WORKSHOP: 'Workshop',
+  STUDY_DAY: "Journée d'étude"
+};
+
+export const FORMATION_TYPE_LABELS: Record<FormationType, string> = {
+  FORMATION_CONTINUE: 'Formation continue',
+  FORMATION_INITIALE: 'Formation initiale',
+  ATELIER: 'Atelier'
+};
+
+export const FORMATION_LEVEL_LABELS: Record<FormationLevel, string> = {
+  LICENCE: 'Licence',
+  MASTER: 'Master',
+  CYCLE_INGENIEUR: "Cycle d'ingénieur",
+  DOCTORAT: 'Doctorat',
+  AUTRE: 'Autre'
 };
 
 export const PUBLICATION_STATUS_LABELS: Record<PublicationStatus, string> = {
@@ -102,6 +135,10 @@ export const GRADE_OPTIONS = options(GRADE_LABELS);
 export const ASSOCIATION_OPTIONS = options(ASSOCIATION_LABELS);
 export const ROLE_IN_LAB_OPTIONS = options(ROLE_IN_LAB_LABELS);
 export const PUBLICATION_TYPE_OPTIONS = options(PUBLICATION_TYPE_LABELS);
+export const THESIS_STATUS_OPTIONS = options(THESIS_STATUS_LABELS);
+export const EVENT_TYPE_OPTIONS = options(EVENT_TYPE_LABELS);
+export const FORMATION_TYPE_OPTIONS = options(FORMATION_TYPE_LABELS);
+export const FORMATION_LEVEL_OPTIONS = options(FORMATION_LEVEL_LABELS);
 export const COMPETENCE_TYPE_OPTIONS = options(COMPETENCE_TYPE_LABELS);
 export const EQUIPMENT_CATEGORY_OPTIONS = options(EQUIPMENT_CATEGORY_LABELS);
 export const COLLABORATION_SCOPE_OPTIONS = options(COLLABORATION_SCOPE_LABELS);

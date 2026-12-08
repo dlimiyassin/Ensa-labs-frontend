@@ -1,7 +1,7 @@
 <p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="right" [modal]="true"
           styleClass="profile-drawer" [blockScroll]="true" ariaCloseLabel="Fermer le profil">
   <ng-template #header>
-    <span class="profile-drawer__kicker">Profil chercheur</span>
+    <span class="profile-drawer__kicker">Profil</span>
   </ng-template>
 
   @if (member(); as m) {
@@ -10,7 +10,7 @@
         <img [src]="avatar()" [alt]="fullName()" class="profile__avatar" />
         <div>
           <h2>{{ fullName() }}</h2>
-          @if (grade()) {
+          @if (showGrade()) {
             <p class="profile__grade">{{ grade() }}</p>
           }
           <div class="profile__badges">
@@ -32,6 +32,12 @@
         @if (m.establishment) {
           <div><dt>Établissement</dt><dd>{{ m.establishment }}</dd></div>
         }
+        @if (m.email) {
+          <div><dt>E-mail</dt><dd><a [href]="'mailto:' + m.email">{{ m.email }}</a></dd></div>
+        }
+        @if (m.encadrantName) {
+          <div><dt>Encadrant</dt><dd>{{ m.encadrantName }}</dd></div>
+        }
       </dl>
 
       @if (teams().length > 0) {
@@ -45,11 +51,11 @@
         </section>
       }
 
-      @if (phdStudents().length > 0) {
+      @if (doctorants().length > 0) {
         <section class="profile__section">
           <h3>Doctorants encadrés</h3>
           <ul>
-            @for (student of phdStudents(); track student) {
+            @for (student of doctorants(); track student) {
               <li>{{ student }}</li>
             }
           </ul>
@@ -58,7 +64,7 @@
 
       @if (m.labAcronym) {
         <a class="profile__link" [routerLink]="['/production', m.labAcronym]" (click)="visible.set(false)">
-          Voir les publications du laboratoire <i class="pi pi-arrow-right"></i>
+          Voir la production scientifique du laboratoire <i class="pi pi-arrow-right"></i>
         </a>
       }
     </div>

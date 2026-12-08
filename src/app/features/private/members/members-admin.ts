@@ -6,17 +6,17 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
-import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { MemberDTO } from '../../../core/models/api.models';
 import { FilesService } from '../../../core/services/files.service';
 import { MembersService } from '../../../core/services/members.service';
 import { AdminCrudPage } from '../shared/admin-crud-page';
-import { matchesSearch, memberName, splitLines } from '../shared/admin-utils';
+import { matchesSearch, memberName } from '../shared/admin-utils';
 import { ImageUploadComponent } from '../shared/image-upload';
 import {
   ASSOCIATION_LABELS,
   ASSOCIATION_OPTIONS,
+  GRADE_LABELS,
   GRADE_OPTIONS,
   ROLE_IN_LAB_LABELS,
   ROLE_IN_LAB_OPTIONS
@@ -26,11 +26,11 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
 @Component({
   selector: 'app-members-admin',
   imports: [
-    ReactiveFormsModule, ButtonModule, DialogModule, InputTextModule, SelectModule, TableModule, TagModule, TextareaModule,
+    ReactiveFormsModule, ButtonModule, DialogModule, InputTextModule, SelectModule, TableModule, TagModule,
     TooltipModule, AdminPageHeaderComponent, ImageUploadComponent
   ],
   template: `
-    <app-admin-page-header title="Membres" subtitle="Enseignants-chercheurs rattachés aux laboratoires."
+    <app-admin-page-header title="Membres" subtitle="Enseignants-chercheurs, doctorants et personnel administratif des laboratoires."
       addLabel="Nouveau membre" [search]="search()" (searchChange)="search.set($event)" (add)="openCreate()" />
 
     <section class="admin-panel admin-panel--flush">
@@ -54,11 +54,17 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
             </td>
             <td>
               <strong>{{ name(member) }}</strong>
+              @if (member.email) {
+                <div class="admin-muted">{{ member.email }}</div>
+              }
               @if (member.roleInLab && member.roleInLab !== 'MEMBER') {
                 <div><p-tag [value]="roleInLabLabels[member.roleInLab]" severity="info" /></div>
               }
+              @if (member.encadrantName) {
+                <div class="admin-muted">Encadrant : {{ member.encadrantName }}</div>
+              }
             </td>
-            <td>{{ member.grade || '—' }}</td>
+            <td>{{ member.grade ? (gradeLabels[member.grade] || member.grade) : '—' }}</td>
             <td class="admin-cell-wrap">{{ member.speciality || '—' }}</td>
             <td>{{ member.labAcronym }}</td>
             <td>{{ associationLabels[member.associationType] || '—' }}</td>
@@ -81,8 +87,9 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
       <form class="admin-form" [formGroup]="form" (ngSubmit)="save()" id="member-form">
         <app-image-upload folder="members" [round]="true" [path]="form.controls.image.value" (pathChange)="form.controls.image.setValue($event ?? null)" />
         <div class="admin-form__grid">
-          <label class="admin-field"><span>Nom *</span><input pInputText formControlName="firstName" /></label>
-          <label class="admin-field"><span>Prénom *</span><input pInputText formControlName="lastName" /></label>
+          <label class="admin-field"><span>Prénom *</span><input pInputText formControlName="firstName" /></label>
+          <label class="admin-field"><span>Nom *</span><input pInputText formControlName="lastName" /></label>
+          <label class="admin-field"><span>E-mail</span><input pInputText type="email" formControlName="email" placeholder="p.nom@usms.ma" /></label>
           <label class="admin-field"><span>Grade</span>
             <p-select formControlName="grade" [options]="gradeOptions" optionLabel="label" optionValue="value" [showClear]="true" placeholder="—" appendTo="body" />
           </label>
@@ -91,16 +98,25 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           </label>
           <label class="admin-field"><span>Spécialité</span><input pInputText formControlName="speciality" /></label>
           <label class="admin-field"><span>Établissement</span><input pInputText formControlName="establishment" /></label>
-          <label class="admin-field"><span>Type de rattachement</span>
+          <label class="admin-field"><span>Type de membre</span>
             <p-select formControlName="associationType" [options]="associationOptions" optionLabel="label" optionValue="value" appendTo="body" />
           </label>
+          @if (form.controls.associationType.value === 'DOCTORANT') {
+            <label class="admin-field"><span>Encadrant</span>
+              <p-select formControlName="encadrantId" [options]="encadrantOptions()" optionLabel="label" optionValue="value"
+                        [showClear]="true" [filter]="true" placeholder="Choisir l'encadrant" appendTo="body" />
+            </label>
+          }
           <label class="admin-field"><span>Rôle dans le laboratoire</span>
             <p-select formControlName="roleInLab" [options]="roleInLabOptions" optionLabel="label" optionValue="value" appendTo="body" />
           </label>
         </div>
-        <label class="admin-field"><span>Doctorants encadrés <small>(un par ligne)</small></span>
-          <textarea pTextarea formControlName="phdStudents" rows="3"></textarea>
-        </label>
+        @if (form.controls.email.invalid) {
+          <small class="admin-error">Adresse e-mail invalide.</small>
+        }
+        @if (current?.doctorants?.length) {
+          <p class="admin-muted">Doctorants encadrés : {{ current?.doctorants?.join(', ') }}</p>
+        }
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
@@ -118,10 +134,11 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
   protected readonly associationOptions = ASSOCIATION_OPTIONS;
   protected readonly roleInLabOptions = ROLE_IN_LAB_OPTIONS;
   protected readonly associationLabels: Record<string, string> = ASSOCIATION_LABELS;
+  protected readonly gradeLabels: Record<string, string> = GRADE_LABELS;
   protected readonly roleInLabLabels: Record<string, string> = ROLE_IN_LAB_LABELS;
   protected readonly name = memberName;
 
-  private current: MemberDTO | null = null;
+  protected current: MemberDTO | null = null;
 
   protected readonly form = this.fb.group({
     firstName: ['', Validators.required],
@@ -129,25 +146,37 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
     grade: [null as string | null],
     speciality: [''],
     establishment: [''],
-    associationType: ['PERMENANET'],
+    email: ['', Validators.email],
+    associationType: ['PERMANENT'],
+    encadrantId: [null as string | null],
     roleInLab: ['MEMBER'],
     labAcronym: ['', Validators.required],
-    phdStudents: [''],
     image: [null as string | null]
   });
+
+  /** Possible supervisors of a doctoral student: permanent or associated members of the selected lab. */
+  protected encadrantOptions() {
+    const lab = this.form.controls.labAcronym.value;
+    return this.items()
+      .filter((m) => m.labAcronym === lab && m.id !== this.editingId()
+        && (m.associationType === 'PERMANENT' || m.associationType === 'ASSOCIATED'))
+      .map((m) => ({ value: m.id as string, label: memberName(m) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
 
   protected fetch(lab: string | null) {
     return lab ? this.membersService.findByLabAcronym(lab) : this.membersService.findAll();
   }
 
   protected matches(member: MemberDTO, term: string): boolean {
-    return matchesSearch(term, member.firstName, member.lastName, member.speciality, member.labAcronym, member.grade);
+    return matchesSearch(term, member.firstName, member.lastName, member.email, member.speciality, member.labAcronym, member.grade,
+      member.associationType ? ASSOCIATION_LABELS[member.associationType] : undefined);
   }
 
   protected openCreate(): void {
     this.current = null;
     this.editingId.set(null);
-    this.form.reset({ associationType: 'PERMENANET', roleInLab: 'MEMBER', labAcronym: this.scope.defaultLab() ?? '', image: null });
+    this.form.reset({ associationType: 'PERMANENT', encadrantId: null, roleInLab: 'MEMBER', labAcronym: this.scope.defaultLab() ?? '', image: null });
     this.dialogVisible.set(true);
   }
 
@@ -160,10 +189,11 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
       grade: member.grade ?? null,
       speciality: member.speciality ?? '',
       establishment: member.establishment ?? '',
-      associationType: member.associationType ?? 'PERMENANET',
+      email: member.email ?? '',
+      associationType: member.associationType ?? 'PERMANENT',
+      encadrantId: member.encadrantId ?? null,
       roleInLab: member.roleInLab ?? 'MEMBER',
       labAcronym: member.labAcronym ?? '',
-      phdStudents: (member.phdStudents ?? []).join('\n'),
       image: member.image ?? null
     });
     this.dialogVisible.set(true);
@@ -182,10 +212,11 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
       grade: (value.grade || undefined) as MemberDTO['grade'],
       speciality: value.speciality?.trim(),
       establishment: value.establishment?.trim(),
+      email: value.email?.trim() || undefined,
       associationType: value.associationType as MemberDTO['associationType'],
+      encadrantId: value.associationType === 'DOCTORANT' ? value.encadrantId : null,
       roleInLab: value.roleInLab as MemberDTO['roleInLab'],
       labAcronym: value.labAcronym ?? undefined,
-      phdStudents: splitLines(value.phdStudents),
       image: value.image
     };
     const id = this.editingId();

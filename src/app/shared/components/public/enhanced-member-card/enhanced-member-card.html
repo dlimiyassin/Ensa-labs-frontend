@@ -21,6 +21,9 @@
         {{ speciality() }}
       </p>
     }
+    @if (email()) {
+      <a class="member-card__email" [href]="'mailto:' + email()"><i class="pi pi-envelope"></i> {{ email() }}</a>
+    }
     @if (role() && !hasLeadershipRole()) {
       <p>Rôle : {{ role() }}</p>
     }

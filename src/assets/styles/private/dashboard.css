@@ -788,3 +788,23 @@ a.admin-stat:hover {
     padding-left: 1rem;
   }
 }
+
+/* Multi-selects with many chips (thématiques, conseil) wrap their chips instead of widening the dialog. */
+.admin-form p-multiselect,
+.admin-form .p-multiselect {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-form .p-multiselect-label-container {
+  overflow: hidden;
+}
+
+.admin-form .p-multiselect-label {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+.admin-form__grid > * {
+  min-width: 0;
+}

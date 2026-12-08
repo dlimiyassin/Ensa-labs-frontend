@@ -21,8 +21,40 @@ export function doiLabel(doi: string | null | undefined): string | null {
   return match ? match[0] : null;
 }
 
-/** Web page of the publication, only when it is a real http(s) address. */
-export function publicationLink(publication: PublicationDTO): string | null {
-  const link = publication.link?.trim();
-  return link && WEB_ADDRESS.test(link) ? link : null;
+/** "pp. 12–20", "p. 12" or "" from a page range. */
+export function pageRange(start?: string | null, end?: string | null): string {
+  const from = start?.trim();
+  const to = end?.trim();
+  if (from && to) return `pp. ${from}–${to}`;
+  if (from || to) return `p. ${from || to}`;
+  return '';
+}
+
+/**
+ * Where a publication appeared, in the usual citation form of its type:
+ * article "Journal, vol. 12, n° 3, pp. 10–20" · book "Publisher, 240 p., ISBN …" ·
+ * chapter / conference "In : Book or conference, pp. 45–58".
+ */
+export function publicationSupport(publication: PublicationDTO): string {
+  const parts: string[] = [];
+  switch (publication.type) {
+    case 'ARTICLE':
+      if (publication.journal) parts.push(publication.journal);
+      if (publication.volume) parts.push(`vol. ${publication.volume}`);
+      if (publication.issue) parts.push(`n° ${publication.issue}`);
+      break;
+    case 'BOOK':
+      if (publication.publisher) parts.push(publication.publisher);
+      if (publication.pageCount) parts.push(`${publication.pageCount} p.`);
+      if (publication.isbn) parts.push(`ISBN ${publication.isbn}`);
+      break;
+    case 'CHAPTER_CONFERENCE':
+      if (publication.containerTitle) parts.push(`In : ${publication.containerTitle}`);
+      break;
+  }
+  if (publication.type !== 'BOOK') {
+    const pages = pageRange(publication.pageStart, publication.pageEnd);
+    if (pages) parts.push(pages);
+  }
+  return parts.join(', ');
 }

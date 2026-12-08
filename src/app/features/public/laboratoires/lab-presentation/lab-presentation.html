@@ -20,6 +20,9 @@
       @if (hasAbout()) {
         <section class="lab-about">
           <app-section-title label="Laboratoire" title="À propos" />
+          @if (lab()?.description) {
+            <p class="lab-page__paragraph">{{ lab()?.description }}</p>
+          } @else {
           <p class="lab-page__paragraph">
             @if (lab()?.titleFr || lab()?.acronym) {
               <span>{{ lab()?.titleFr }} @if (lab()?.acronym) {({{ lab()?.acronym }}) }</span>
@@ -31,6 +34,7 @@
               <span>. Le programme {{ lab()?.program }} structure ses activités de recherche et de transfert.</span>
             }
           </p>
+          }
           @if (accreditation(); as acc) {
             <p class="lab-accreditation" [class.is-expired]="!acc.active">
               <i class="pi pi-verified"></i>
@@ -39,10 +43,9 @@
               @if (!acc.active) { <span class="lab-accreditation__state">(expirée)</span> }
             </p>
           }
-          @if (lab()?.email || lab()?.phone) {
+          @if (lab()?.email) {
             <p class="lab-contact">
-              @if (lab()?.email) { <a [href]="'mailto:' + lab()?.email"><i class="pi pi-envelope"></i> {{ lab()?.email }}</a> }
-              @if (lab()?.phone) { <span><i class="pi pi-phone"></i> {{ lab()?.phone }}</span> }
+              <a [href]="'mailto:' + lab()?.email"><i class="pi pi-envelope"></i> {{ lab()?.email }}</a>
             </p>
           }
         </section>
@@ -53,35 +56,24 @@
       @if (activeTab() === 'direction') {
         <app-fade-container>
           <section class="lab-panel">
-            <app-section-title label="Gouvernance" title="Direction" />
+            <app-section-title label="Gouvernance" title="Conseil du laboratoire" />
+            @if (council().length === 0) {
+              <app-empty-state message="La composition du conseil n'est pas encore renseignée." />
+            }
             <div class="lab-page__cards">
-              @for (director of direction(); track director.name + director.role) {
+              @for (seat of council(); track seat.name + seat.role) {
                 <app-enhanced-member-card
-                  [name]="director.name"
-                  [grade]="director.grade"
-                  [speciality]="director.speciality"
-                  [role]="director.role"
-                  [avatar]="director.avatar"
-                  [interactive]="!!director.member"
-                  (open)="openProfile(director.member)"
+                  [name]="seat.name"
+                  [grade]="seat.grade"
+                  [speciality]="seat.speciality"
+                  [email]="seat.email"
+                  [role]="seat.role"
+                  [avatar]="seat.avatar"
+                  [interactive]="!!seat.member"
+                  (open)="openProfile(seat.member)"
                 />
               }
             </div>
-
-            @if (committee().length > 0) {
-              <h3 class="lab-page__subtitle">Comité de gestion</h3>
-              <div class="lab-page__cards">
-                @for (member of committee(); track member.name) {
-                  <app-enhanced-member-card
-                    [name]="member.name"
-                    [role]="member.roles"
-                    [avatar]="member.avatar"
-                  [interactive]="!!member.member"
-                  (open)="openProfile(member.member)"
-                  />
-                }
-              </div>
-            }
           </section>
         </app-fade-container>
       }
@@ -93,14 +85,15 @@
             @if (permanentMembers().length > 0) {
               <h3 class="lab-page__subtitle">Membres permanents</h3>
               <div class="lab-page__cards">
-                @for (member of permanentMembers(); track member.name + member.grade + member.speciality) {
+                @for (member of permanentMembers(); track member.name + member.email) {
                   <app-enhanced-member-card
                     [name]="member.name"
                     [grade]="member.grade"
                     [speciality]="member.speciality"
+                    [email]="member.email"
                     [avatar]="member.avatar"
-                  [interactive]="!!member.member"
-                  (open)="openProfile(member.member)"
+                    [interactive]="!!member.member"
+                    (open)="openProfile(member.member)"
                   />
                 }
               </div>
@@ -109,14 +102,49 @@
             @if (associatedMembers().length > 0) {
               <h3 class="lab-page__subtitle">Membres associés</h3>
               <div class="lab-page__cards">
-                @for (member of associatedMembers(); track member.name + member.grade + member.speciality) {
+                @for (member of associatedMembers(); track member.name + member.email) {
                   <app-enhanced-member-card
                     [name]="member.name"
                     [grade]="member.grade"
                     [speciality]="member.speciality"
+                    [email]="member.email"
                     [avatar]="member.avatar"
-                  [interactive]="!!member.member"
-                  (open)="openProfile(member.member)"
+                    [interactive]="!!member.member"
+                    (open)="openProfile(member.member)"
+                  />
+                }
+              </div>
+            }
+
+            @if (doctorantMembers().length > 0) {
+              <h3 class="lab-page__subtitle">Doctorants</h3>
+              <div class="lab-page__cards">
+                @for (member of doctorantMembers(); track member.name + member.email) {
+                  <app-enhanced-member-card
+                    [name]="member.name"
+                    [grade]="member.grade"
+                    [speciality]="member.speciality"
+                    [email]="member.email"
+                    [avatar]="member.avatar"
+                    [interactive]="!!member.member"
+                    (open)="openProfile(member.member)"
+                  />
+                }
+              </div>
+            }
+
+            @if (administrativeMembers().length > 0) {
+              <h3 class="lab-page__subtitle">Personnel administratif</h3>
+              <div class="lab-page__cards">
+                @for (member of administrativeMembers(); track member.name + member.email) {
+                  <app-enhanced-member-card
+                    [name]="member.name"
+                    [grade]="member.grade"
+                    [speciality]="member.speciality"
+                    [email]="member.email"
+                    [avatar]="member.avatar"
+                    [interactive]="!!member.member"
+                    (open)="openProfile(member.member)"
                   />
                 }
               </div>

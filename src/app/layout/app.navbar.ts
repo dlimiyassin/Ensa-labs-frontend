@@ -223,9 +223,10 @@ export class AppNavbar {
         {
           label: 'Scientifique',
           links: [
-            { label: 'Publications', route: '/production/publications' },
-            { label: 'Communications', route: '/production/communications' },
-            { label: 'Thèses', route: '/production/theses' }
+            { label: 'Publications scientifiques', route: '/production/publications' },
+            { label: 'Thèses', route: '/production/theses' },
+            { label: 'Événements scientifiques', route: '/production/evenements' },
+            { label: 'Formations', route: '/production/formations' }
           ]
         }
       ]

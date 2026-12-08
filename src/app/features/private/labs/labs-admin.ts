@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, map, of } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -10,6 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
+import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { LabDTO, MemberDTO, ThematiqueRechercheDTO } from '../../../core/models/api.models';
 import { LabsService } from '../../../core/services/labs.service';
@@ -19,20 +20,14 @@ import { AdminCrudPage } from '../shared/admin-crud-page';
 import { matchesSearch, memberName, parseIsoDate, toIsoDate } from '../shared/admin-utils';
 import { AdminPageHeaderComponent } from '../shared/page-header';
 
-type CommitteeRow = FormGroup<{
-  memberId: FormControl<string | null>;
-  nomEnseignant: FormControl<string | null>;
-  roleComite: FormControl<string | null>;
-}>;
-
 @Component({
   selector: 'app-labs-admin',
   imports: [
     ReactiveFormsModule, DatePipe, ButtonModule, DatePickerModule, DialogModule, InputTextModule, MultiSelectModule, SelectModule,
-    TableModule, TooltipModule, AdminPageHeaderComponent
+    TableModule, TextareaModule, TooltipModule, AdminPageHeaderComponent
   ],
   template: `
-    <app-admin-page-header title="Laboratoires" subtitle="Identité, accréditation, direction, comité de gestion et thématiques."
+    <app-admin-page-header title="Laboratoires" subtitle="Identité, description, accréditation, conseil du laboratoire et thématiques."
       [addLabel]="auth.isSuperAdmin() ? 'Nouveau laboratoire' : ''" [showLabFilter]="false"
       [search]="search()" (searchChange)="search.set($event)" (add)="openCreate()" />
 
@@ -42,7 +37,7 @@ type CommitteeRow = FormGroup<{
           <tr>
             <th pSortableColumn="acronym">Sigle <p-sortIcon field="acronym" /></th>
             <th>Intitulé</th>
-            <th>Direction</th>
+            <th>Directeur</th>
             <th>Accréditation</th>
             <th>Membres</th>
             <th style="width: 7rem"></th>
@@ -89,8 +84,10 @@ type CommitteeRow = FormGroup<{
           </label>
           <label class="admin-field"><span>Établissement</span><input pInputText formControlName="establishment" /></label>
           <label class="admin-field"><span>Programme</span><input pInputText formControlName="program" /></label>
-          <label class="admin-field"><span>Téléphone</span><input pInputText formControlName="phone" /></label>
           <label class="admin-field"><span>E-mail</span><input pInputText type="email" formControlName="email" /></label>
+          <label class="admin-field admin-field--wide"><span>Description <small>(section « À propos » de la page publique)</small></span>
+            <textarea pTextarea formControlName="description" rows="5" maxlength="4000"></textarea>
+          </label>
         </div>
 
         <h3 class="admin-form__section">Accréditation</h3>
@@ -104,7 +101,7 @@ type CommitteeRow = FormGroup<{
         </div>
 
         @if (editingId()) {
-          <h3 class="admin-form__section">Direction</h3>
+          <h3 class="admin-form__section">Conseil du laboratoire</h3>
           <div class="admin-form__grid">
             <label class="admin-field"><span>Directeur</span>
               <p-select formControlName="directeurId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" placeholder="—" appendTo="body" />
@@ -112,27 +109,17 @@ type CommitteeRow = FormGroup<{
             <label class="admin-field"><span>Directeur adjoint</span>
               <p-select formControlName="directeurAdjointId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" placeholder="—" appendTo="body" />
             </label>
-          </div>
-
-          <h3 class="admin-form__section">
-            Comité de gestion
-            <p-button type="button" icon="pi pi-plus" label="Ajouter" ariaLabel="Ajouter" size="small" [text]="true" (onClick)="addCommitteeRow()" />
-          </h3>
-          <div formArrayName="comiteGestion" class="admin-rows">
-            @for (row of committee.controls; track row; let i = $index) {
-              <div class="admin-row" [formGroupName]="i">
-                <p-select formControlName="memberId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true"
-                          [showClear]="true" placeholder="Membre" appendTo="body" (onChange)="onCommitteeMember(row)" />
-                <input pInputText formControlName="nomEnseignant" placeholder="Nom affiché" />
-                <input pInputText formControlName="roleComite" placeholder="Rôle dans le comité" />
-                <p-button type="button" icon="pi pi-trash" [text]="true" severity="danger" ariaLabel="Retirer" (onClick)="committee.removeAt(i)" />
-              </div>
-            } @empty {
-              <p class="admin-muted">Aucun membre dans le comité.</p>
-            }
+            <label class="admin-field admin-field--wide"><span>Enseignants-chercheurs élus <small>(2 membres permanents, élus par leurs pairs)</small></span>
+              <p-multiselect formControlName="conseilEnseignantIds" [options]="electedOptions()" optionLabel="label" optionValue="value"
+                             [filter]="true" [selectionLimit]="2" display="chip" placeholder="Choisir 2 membres permanents" appendTo="body" styleClass="w-full" />
+            </label>
+            <label class="admin-field admin-field--wide"><span>Représentant des doctorants <small>(élu par ses pairs)</small></span>
+              <p-select formControlName="representantDoctorantsId" [options]="doctorantOptions()" optionLabel="label" optionValue="value"
+                        [filter]="true" [showClear]="true" placeholder="—" appendTo="body" />
+            </label>
           </div>
         } @else {
-          <p class="admin-muted">La direction et le comité de gestion se renseignent après la création, une fois les membres ajoutés.</p>
+          <p class="admin-muted">Le conseil du laboratoire se renseigne après la création, une fois les membres ajoutés.</p>
         }
 
         <h3 class="admin-form__section">Thématiques de recherche</h3>
@@ -162,9 +149,14 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
   private readonly extraThemes = signal<ThematiqueRechercheDTO[]>([]);
   private readonly catalogue = toSignal(this.thematiquesService.findAll().pipe(catchError(() => of<ThematiqueRechercheDTO[]>([]))), { initialValue: [] });
 
-  protected readonly memberOptions = computed(() => this.labMembers()
-    .map((member) => ({ value: member.id as string, label: memberName(member) }))
-    .sort((a, b) => a.label.localeCompare(b.label)));
+  protected readonly memberOptions = computed(() => this.toOptions(this.labMembers()));
+  /** Elected council seats: permanent members other than the director and the deputy. */
+  protected readonly electedOptions = computed(() => {
+    this.leaderChanges();
+    const leaders = [this.form.controls.directeurId.value, this.form.controls.directeurAdjointId.value];
+    return this.toOptions(this.labMembers().filter((m) => m.associationType === 'PERMANENT' && !leaders.includes(m.id ?? null)));
+  });
+  protected readonly doctorantOptions = computed(() => this.toOptions(this.labMembers().filter((m) => m.associationType === 'DOCTORANT')));
 
   /** Catalogue themes plus the ones typed in the form (value = id, or "new:<name>"). */
   protected readonly thematiqueOptions = computed(() => [...this.catalogue(), ...this.extraThemes()]
@@ -179,19 +171,19 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     university: [''],
     establishment: [''],
     program: [''],
-    phone: [''],
     email: ['', Validators.email],
+    description: ['', Validators.maxLength(4000)],
     accreditationStart: [null as Date | null],
     accreditationEnd: [null as Date | null],
     directeurId: [null as string | null],
     directeurAdjointId: [null as string | null],
-    comiteGestion: this.fb.array<CommitteeRow>([]),
+    conseilEnseignantIds: [[] as string[]],
+    representantDoctorantsId: [null as string | null],
     thematiqueIds: [[] as string[]]
   });
 
-  protected get committee(): FormArray<CommitteeRow> {
-    return this.form.controls.comiteGestion;
-  }
+  /** Keeps the director / deputy selects and the elected seats in step (computed() reads the form values). */
+  private readonly leaderChanges = toSignal(this.form.valueChanges);
 
   protected fetch() {
     // Directors only see their own lab here; super admins see all of them.
@@ -209,8 +201,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     this.editingId.set(null);
     this.labMembers.set([]);
     this.extraThemes.set([]);
-    this.committee.clear();
-    this.form.reset({ thematiqueIds: [] });
+    this.form.reset({ thematiqueIds: [], conseilEnseignantIds: [] });
     this.dialogVisible.set(true);
   }
 
@@ -220,8 +211,6 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     this.extraThemes.set([]);
     this.labMembers.set(lab.members ?? []);
     this.membersService.findByLabAcronym(lab.acronym as string).subscribe({ next: (members) => this.labMembers.set(members) });
-    this.committee.clear();
-    (lab.comiteGestion ?? []).forEach((seat) => this.committee.push(this.committeeRow(seat.memberId ?? null, seat.nomEnseignant ?? '', seat.roleComite ?? '')));
     this.form.patchValue({
       acronym: lab.acronym ?? '',
       titleFr: lab.titleFr ?? '',
@@ -230,26 +219,17 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       university: lab.university ?? '',
       establishment: lab.establishment ?? '',
       program: lab.program ?? '',
-      phone: lab.phone ?? '',
       email: lab.email ?? '',
+      description: lab.description ?? '',
       accreditationStart: parseIsoDate(lab.accreditationStart),
       accreditationEnd: parseIsoDate(lab.accreditationEnd),
       directeurId: lab.directeur?.id ?? null,
       directeurAdjointId: lab.directeurAdjoint?.id ?? null,
+      conseilEnseignantIds: (lab.conseilEnseignants ?? []).map((m) => m.id as string),
+      representantDoctorantsId: lab.representantDoctorants?.id ?? null,
       thematiqueIds: (lab.thematiquesRecherche ?? []).map((theme) => theme.id as string)
     });
     this.dialogVisible.set(true);
-  }
-
-  protected addCommitteeRow(): void {
-    this.committee.push(this.committeeRow(null, '', ''));
-  }
-
-  protected onCommitteeMember(row: CommitteeRow): void {
-    const member = this.labMembers().find((m) => m.id === row.controls.memberId.value);
-    if (member && !row.controls.nomEnseignant.value) {
-      row.controls.nomEnseignant.setValue(memberName(member));
-    }
   }
 
   protected addTheme(input: HTMLInputElement): void {
@@ -281,19 +261,18 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       university: value.university?.trim() || undefined,
       establishment: value.establishment?.trim() || undefined,
       program: value.program?.trim() || undefined,
-      phone: value.phone?.trim() || undefined,
       email: value.email?.trim() || undefined,
+      description: value.description?.trim() || null,
       accreditationStart: toIsoDate(value.accreditationStart),
       accreditationEnd: toIsoDate(value.accreditationEnd),
       department: this.current?.department,
       tags: this.current?.tags,
       directeur: value.directeurId ? { id: value.directeurId } : null,
       directeurAdjoint: value.directeurAdjointId ? { id: value.directeurAdjointId } : null,
-      comiteGestion: this.editingId()
-        ? value.comiteGestion
-          .filter((row) => row.memberId || row.nomEnseignant?.trim())
-          .map((row) => ({ memberId: row.memberId, nomEnseignant: row.nomEnseignant?.trim(), roleComite: row.roleComite?.trim() }))
+      conseilEnseignants: this.editingId()
+        ? (value.conseilEnseignantIds ?? []).filter((id) => id !== value.directeurId && id !== value.directeurAdjointId).map((id) => ({ id }))
         : [],
+      representantDoctorants: value.representantDoctorantsId ? { id: value.representantDoctorantsId } : null,
       thematiquesRecherche: (value.thematiqueIds ?? []).map((id) => id.startsWith('new:') ? { name: id.substring(4) } : { id })
     };
     const id = this.editingId();
@@ -311,11 +290,9 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     this.askDelete(lab.acronym ?? 'ce laboratoire', () => this.labsService.delete(lab.id as string));
   }
 
-  private committeeRow(memberId: string | null, nomEnseignant: string, roleComite: string): CommitteeRow {
-    return this.fb.group({
-      memberId: [memberId],
-      nomEnseignant: [nomEnseignant],
-      roleComite: [roleComite]
-    }) as CommitteeRow;
+  private toOptions(members: MemberDTO[]) {
+    return members
+      .map((member) => ({ value: member.id as string, label: memberName(member) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }
 }

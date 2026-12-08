@@ -106,3 +106,18 @@
   outline: 2px solid var(--blue-color);
   outline-offset: 2px;
 }
+
+.member-card__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  color: var(--blue-color);
+  font-size: 0.85rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.member-card__email:hover {
+  text-decoration: underline;
+}

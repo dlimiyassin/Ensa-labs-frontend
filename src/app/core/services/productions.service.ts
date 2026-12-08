@@ -4,32 +4,13 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 import { ProductionDTO } from '../models/api.models';
 
+/** Read-only: the backend computes a lab's production from its records. */
 @Injectable({ providedIn: 'root' })
 export class ProductionsService {
   private readonly http = inject(HttpClient);
   private readonly endpoint = `${API_BASE_URL}/api/productions`;
 
-  findAll(): Observable<ProductionDTO[]> {
-    return this.http.get<ProductionDTO[]>(this.endpoint);
-  }
-
-  findById(id: string): Observable<ProductionDTO> {
-    return this.http.get<ProductionDTO>(`${this.endpoint}/${id}`);
-  }
-
   findByLabAcronym(labAcronym: string): Observable<ProductionDTO> {
-    return this.http.get<ProductionDTO>(`${this.endpoint}/lab/${labAcronym}`);
-  }
-
-  create(payload: ProductionDTO): Observable<ProductionDTO> {
-    return this.http.post<ProductionDTO>(this.endpoint, payload);
-  }
-
-  update(id: string, payload: ProductionDTO): Observable<ProductionDTO> {
-    return this.http.put<ProductionDTO>(`${this.endpoint}/${id}`, payload);
-  }
-
-  delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.endpoint}/${id}`);
+    return this.http.get<ProductionDTO>(`${this.endpoint}/lab/${encodeURIComponent(labAcronym)}`);
   }
 }

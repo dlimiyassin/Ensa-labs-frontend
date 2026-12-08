@@ -14,7 +14,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { EquipeDTO, PublicationDTO, PublicationStatus } from '../../../core/models/api.models';
 import { EquipesService } from '../../../core/services/equipes.service';
 import { PublicationsService } from '../../../core/services/publications.service';
-import { doiLabel, doiUrl, publicationLink } from '../../../core/utils/publication-links';
+import { doiLabel, doiUrl, publicationSupport } from '../../../core/utils/publication-links';
 import { AdminCrudPage } from '../shared/admin-crud-page';
 import { matchesSearch, splitLines } from '../shared/admin-utils';
 import {
@@ -26,10 +26,12 @@ import {
 import { AdminPageHeaderComponent } from '../shared/page-header';
 import { PublicationDuplicatesComponent } from '../shared/publication-duplicates';
 
-/** Journal articles need a DOI or a link (same rule as the backend). */
-function sourceRequiredForJournal(group: AbstractControl): ValidationErrors | null {
-  const { type, doi, link } = group.value as { type?: string; doi?: string; link?: string };
-  return type === 'JOURNAL' && !doi?.trim() && !link?.trim() ? { sourceRequired: true } : null;
+/** Same rules as the backend: an article needs its journal, a chapter / conference paper its book or conference. */
+function requiredByType(group: AbstractControl): ValidationErrors | null {
+  const { type, journal, containerTitle } = group.value as { type?: string; journal?: string; containerTitle?: string };
+  if (type === 'ARTICLE' && !journal?.trim()) return { journalRequired: true };
+  if (type === 'CHAPTER_CONFERENCE' && !containerTitle?.trim()) return { containerRequired: true };
+  return null;
 }
 
 const STATUS_FILTER_OPTIONS = [
@@ -46,7 +48,7 @@ const STATUS_FILTER_OPTIONS = [
   ],
   template: `
     <app-admin-page-header title="Publications"
-      subtitle="Articles, conférences, ouvrages et communications. Seules les publications validées apparaissent sur la page publique Productions."
+      subtitle="Articles, livres, chapitres et conférences. Seules les publications validées apparaissent sur la page publique Productions."
       addLabel="Nouvelle publication" [search]="search()" (searchChange)="search.set($event)" (add)="openCreate()">
       <p-select [options]="statusOptions" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Tous les statuts"
                 [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)" />
@@ -61,7 +63,7 @@ const STATUS_FILTER_OPTIONS = [
             <th pSortableColumn="type">Type <p-sortIcon field="type" /></th>
             <th pSortableColumn="publicationYear">Année <p-sortIcon field="publicationYear" /></th>
             <th>Support</th>
-            <th>DOI / Lien</th>
+            <th>DOI</th>
             <th pSortableColumn="labAcronym">Labo <p-sortIcon field="labAcronym" /></th>
             <th pSortableColumn="status">Statut <p-sortIcon field="status" /></th>
             <th style="width: 7rem"></th>
@@ -73,21 +75,16 @@ const STATUS_FILTER_OPTIONS = [
               <strong>{{ publication.title }}</strong>
               <div class="admin-muted">{{ (publication.authors || []).join(', ') }}</div>
             </td>
-            <td><p-tag [value]="typeLabels[publication.type] || publication.type" [severity]="publication.type === 'COMMUNICATION' ? 'warn' : 'info'" /></td>
+            <td><p-tag [value]="typeLabels[publication.type] || publication.type" [severity]="publication.type === 'ARTICLE' ? 'info' : publication.type === 'BOOK' ? 'success' : 'warn'" /></td>
             <td>{{ publication.publicationYear || '—' }}</td>
-            <td class="admin-cell-wrap">{{ publication.journal || publication.conference || '—' }}</td>
+            <td class="admin-cell-wrap">{{ support(publication) || '—' }}</td>
             <td class="admin-cell-wrap publication-sources">
               @if (doiUrl(publication.doi); as doiHref) {
                 <a [href]="doiHref" target="_blank" rel="noopener noreferrer" [pTooltip]="publication.doi">
                   <i class="pi pi-external-link"></i> {{ doiLabel(publication.doi) ? 'DOI' : 'Source' }}
                 </a>
               }
-              @if (publicationLink(publication); as linkHref) {
-                <a [href]="linkHref" target="_blank" rel="noopener noreferrer" [pTooltip]="linkHref">
-                  <i class="pi pi-link"></i> Lien
-                </a>
-              }
-              @if (!doiUrl(publication.doi) && !publicationLink(publication)) {
+              @if (!doiUrl(publication.doi)) {
                 <span class="admin-muted">—</span>
               }
             </td>
@@ -127,11 +124,16 @@ const STATUS_FILTER_OPTIONS = [
           </p>
         }
 
-        <label class="admin-field"><span>Titre *</span><textarea pTextarea formControlName="title" rows="2"></textarea></label>
         <div class="admin-form__grid">
           <label class="admin-field"><span>Type *</span>
             <p-select formControlName="type" [options]="typeOptions" optionLabel="label" optionValue="value" appendTo="body" />
           </label>
+          <span></span>
+        </div>
+        <label class="admin-field"><span>{{ formType() === 'CHAPTER_CONFERENCE' ? 'Titre du chapitre / de la communication *' : 'Titre *' }}</span>
+          <textarea pTextarea formControlName="title" rows="2"></textarea>
+        </label>
+        <div class="admin-form__grid">
           <label class="admin-field"><span>Année</span>
             <p-inputnumber formControlName="publicationYear" [useGrouping]="false" [min]="1900" [max]="2100" />
           </label>
@@ -142,19 +144,34 @@ const STATUS_FILTER_OPTIONS = [
             <p-select formControlName="equipeId" [options]="teamOptions()" optionLabel="label" optionValue="value" [showClear]="!teamRequired()"
                       placeholder="Aucune" appendTo="body" />
           </label>
-          <label class="admin-field"><span>Revue</span><input pInputText formControlName="journal" /></label>
-          <label class="admin-field"><span>Conférence</span><input pInputText formControlName="conference" /></label>
-          <label class="admin-field"><span>DOI {{ isJournal() ? '*' : '' }}</span><input pInputText formControlName="doi" placeholder="10.xxxx/..." /></label>
-          <label class="admin-field"><span>Lien {{ isJournal() ? '*' : '' }}</span><input pInputText formControlName="link" placeholder="https://..." /></label>
-          <label class="admin-field"><span>Pages</span><input pInputText formControlName="pages" /></label>
+          @switch (formType()) {
+            @case ('ARTICLE') {
+              <label class="admin-field admin-field--wide"><span>Revue *</span><input pInputText formControlName="journal" /></label>
+              <label class="admin-field"><span>Volume</span><input pInputText formControlName="volume" /></label>
+              <label class="admin-field"><span>Numéro</span><input pInputText formControlName="issue" /></label>
+            }
+            @case ('BOOK') {
+              <label class="admin-field admin-field--wide"><span>Éditeur</span><input pInputText formControlName="publisher" /></label>
+              <label class="admin-field"><span>Nombre de pages</span>
+                <p-inputnumber formControlName="pageCount" [useGrouping]="false" [min]="1" [max]="100000" />
+              </label>
+              <label class="admin-field"><span>ISBN</span><input pInputText formControlName="isbn" placeholder="978-..." /></label>
+            }
+            @case ('CHAPTER_CONFERENCE') {
+              <label class="admin-field admin-field--wide"><span>Titre du livre / de la conférence *</span><input pInputText formControlName="containerTitle" /></label>
+            }
+          }
+          @if (formType() !== 'BOOK') {
+            <label class="admin-field"><span>Page de début</span><input pInputText formControlName="pageStart" /></label>
+            <label class="admin-field"><span>Page de fin</span><input pInputText formControlName="pageEnd" /></label>
+          }
+          <label class="admin-field admin-field--wide"><span>DOI</span><input pInputText formControlName="doi" placeholder="10.xxxx/..." /></label>
         </div>
-        @if (isJournal()) {
-          <small [class.admin-error]="form.hasError('sourceRequired') && (form.touched || form.dirty)" class="admin-muted">
-            Un article de revue doit avoir un DOI ou un lien vers l'article.
-          </small>
+        @if (form.hasError('journalRequired') && (form.touched || form.dirty)) {
+          <small class="admin-error">Indiquez la revue de l'article.</small>
         }
-        @if (form.controls.link.invalid) {
-          <small class="admin-error">Le lien doit commencer par http:// ou https://</small>
+        @if (form.hasError('containerRequired') && (form.touched || form.dirty)) {
+          <small class="admin-error">Indiquez le titre du livre ou de la conférence.</small>
         }
         <label class="admin-field"><span>Auteurs <small>(un par ligne, dans l'ordre)</small></span>
           <textarea pTextarea formControlName="authors" rows="3"></textarea>
@@ -180,7 +197,7 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
   protected readonly typeLabels: Record<string, string> = PUBLICATION_TYPE_LABELS;
   protected readonly doiUrl = doiUrl;
   protected readonly doiLabel = doiLabel;
-  protected readonly publicationLink = publicationLink;
+  protected readonly support = publicationSupport;
   protected readonly statusOptions = STATUS_FILTER_OPTIONS;
   protected readonly statusFilter = signal<PublicationStatus | null>(null);
   protected readonly duplicates = signal<PublicationDTO[]>([]);
@@ -219,20 +236,24 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
 
   protected readonly form = this.fb.group({
     title: ['', Validators.required],
-    type: ['JOURNAL', Validators.required],
+    type: ['ARTICLE', Validators.required],
     publicationYear: [new Date().getFullYear() as number | null],
     labAcronym: ['', Validators.required],
     equipeId: [null as string | null],
     journal: [''],
-    conference: [''],
+    issue: [''],
+    volume: [''],
+    publisher: [''],
+    pageCount: [null as number | null],
+    isbn: [''],
+    containerTitle: [''],
+    pageStart: [''],
+    pageEnd: [''],
     doi: [''],
-    link: ['', Validators.pattern(/^https?:\/\/\S+$/)],
-    pages: [''],
     authors: ['']
-  }, { validators: sourceRequiredForJournal });
+  }, { validators: requiredByType });
 
-  private readonly formType = toSignal(this.form.controls.type.valueChanges, { initialValue: 'JOURNAL' });
-  protected readonly isJournal = computed(() => this.formType() === 'JOURNAL');
+  protected readonly formType = toSignal(this.form.controls.type.valueChanges, { initialValue: 'ARTICLE' });
 
   constructor() {
     super();
@@ -254,7 +275,7 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
   }
 
   protected matches(publication: PublicationDTO, term: string): boolean {
-    return matchesSearch(term, publication.title, publication.journal, publication.conference, publication.publicationYear,
+    return matchesSearch(term, publication.title, publication.journal, publication.publisher, publication.containerTitle, publication.publicationYear,
       publication.labAcronym, publication.doi, publication.createdByName, ...(publication.authors ?? []));
   }
 
@@ -285,7 +306,7 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
     const lab = this.scope.defaultLab() ?? '';
     this.formLab.set(lab);
     this.formTeam.set(null);
-    this.form.reset({ type: 'JOURNAL', publicationYear: new Date().getFullYear(), labAcronym: lab, equipeId: null });
+    this.form.reset({ type: 'ARTICLE', publicationYear: new Date().getFullYear(), labAcronym: lab, equipeId: null, pageCount: null });
     if (this.teamRequired() && this.teamOptions().length > 0) {
       this.form.controls.equipeId.setValue(this.teamOptions()[0].value);
     }
@@ -300,15 +321,20 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
     this.formTeam.set(publication.equipeId ?? null);
     this.form.reset({
       title: publication.title ?? '',
-      type: publication.type ?? 'JOURNAL',
+      type: publication.type ?? 'ARTICLE',
       publicationYear: publication.publicationYear ?? null,
       labAcronym: publication.labAcronym ?? '',
       equipeId: publication.equipeId ?? null,
       journal: publication.journal ?? '',
-      conference: publication.conference ?? '',
+      issue: publication.issue ?? '',
+      volume: publication.volume ?? '',
+      publisher: publication.publisher ?? '',
+      pageCount: publication.pageCount ?? null,
+      isbn: publication.isbn ?? '',
+      containerTitle: publication.containerTitle ?? '',
+      pageStart: publication.pageStart ?? '',
+      pageEnd: publication.pageEnd ?? '',
       doi: publication.doi ?? '',
-      link: publication.link ?? '',
-      pages: publication.pages ?? '',
       authors: (publication.authors ?? []).join('\n')
     });
     this.dialogVisible.set(true);
@@ -328,10 +354,15 @@ export class PublicationsAdmin extends AdminCrudPage<PublicationDTO> {
       labAcronym: value.labAcronym ?? undefined,
       equipeId: value.equipeId || null,
       journal: value.journal?.trim() || undefined,
-      conference: value.conference?.trim() || undefined,
+      issue: value.issue?.trim() || undefined,
+      volume: value.volume?.trim() || undefined,
+      publisher: value.publisher?.trim() || undefined,
+      pageCount: value.pageCount ?? null,
+      isbn: value.isbn?.trim() || undefined,
+      containerTitle: value.containerTitle?.trim() || undefined,
+      pageStart: value.pageStart?.trim() || undefined,
+      pageEnd: value.pageEnd?.trim() || undefined,
       doi: value.doi?.trim() || undefined,
-      link: value.link?.trim() || undefined,
-      pages: value.pages?.trim() || undefined,
       authors: splitLines(value.authors)
     };
     const id = this.editingId();

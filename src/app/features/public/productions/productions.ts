@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
@@ -6,24 +7,54 @@ import { catchError, combineLatest, distinctUntilChanged, map, of, switchMap, ta
 import { PageHeroComponent } from '../../../shared/components/page-hero/page-hero';
 import { LabsService } from '../../../core/services/labs.service';
 import { ProductionsService } from '../../../core/services/productions.service';
-import { LabDTO, ProductionDTO, PublicationDTO, ThesisDTO } from '../../../core/models/api.models';
-import { doiLabel, doiUrl, publicationLink } from '../../../core/utils/publication-links';
+import {
+  FormationDTO,
+  LabDTO,
+  ProductionDTO,
+  PublicationDTO,
+  PublicationType,
+  ScientificEventDTO,
+  ThesisDTO
+} from '../../../core/models/api.models';
+import { doiLabel, doiUrl, publicationSupport } from '../../../core/utils/publication-links';
 import { TabsComponent, TabItem } from '../../../shared/components/public/tabs/tabs';
 import { FilterBarComponent, FilterField } from '../../../shared/components/public/filter-bar/filter-bar';
 import { EmptyStateComponent } from '../../../shared/components/public/empty-state/empty-state';
 import { SectionTitleComponent } from '../../../shared/components/public/section-title/section-title';
 import { SpinnerComponent } from '../../../shared/components/public/spinner/spinner';
+import {
+  EVENT_TYPE_LABELS,
+  FORMATION_LEVEL_LABELS,
+  FORMATION_TYPE_LABELS,
+  PUBLICATION_TYPE_LABELS
+} from '../../private/shared/labels';
 
 interface GroupedEntry<T> {
   readonly year: string;
   readonly entries: readonly T[];
 }
 
-type ProductionTab = 'publications' | 'communications' | 'theses';
+interface PublicationSection {
+  readonly type: PublicationType;
+  readonly title: string;
+  readonly count: number;
+  readonly groups: GroupedEntry<PublicationDTO>[];
+}
+
+type ProductionTab = 'publications' | 'theses' | 'evenements' | 'formations';
+
+const EMPTY_FILTERS: Record<string, string> = { year: '', type: '', author: '', supervisor: '', level: '' };
+
+/** Plural titles of the publication sections, in display order. */
+const PUBLICATION_SECTIONS: readonly { type: PublicationType; title: string }[] = [
+  { type: 'ARTICLE', title: 'Articles' },
+  { type: 'BOOK', title: 'Livres' },
+  { type: 'CHAPTER_CONFERENCE', title: 'Chapitres / Conférences' }
+];
 
 @Component({
   selector: 'app-productions',
-  imports: [PageHeroComponent, TabsComponent, FilterBarComponent, EmptyStateComponent, SectionTitleComponent, SpinnerComponent],
+  imports: [PageHeroComponent, TabsComponent, FilterBarComponent, EmptyStateComponent, SectionTitleComponent, SpinnerComponent, DatePipe],
   templateUrl: './productions.html',
   styleUrl: './productions.css',
 })
@@ -36,13 +67,21 @@ export class Productions {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly activeTab = signal<ProductionTab>('publications');
-  protected readonly filters = signal<Record<string, string>>({ year: '', type: '', author: '', venue: '', supervisor: '' });
+  protected readonly filters = signal<Record<string, string>>({ ...EMPTY_FILTERS });
 
   protected readonly tabs: readonly TabItem[] = [
-    { id: 'publications', label: 'Publications' },
-    { id: 'communications', label: 'Communications' },
-    { id: 'theses', label: 'Thèses' }
+    { id: 'publications', label: 'Publications scientifiques' },
+    { id: 'theses', label: 'Thèses' },
+    { id: 'evenements', label: 'Événements scientifiques' },
+    { id: 'formations', label: 'Formations' }
   ];
+
+  protected readonly eventTypeLabels: Record<string, string> = EVENT_TYPE_LABELS;
+  protected readonly formationTypeLabels: Record<string, string> = FORMATION_TYPE_LABELS;
+  protected readonly formationLevelLabels: Record<string, string> = FORMATION_LEVEL_LABELS;
+  protected readonly doiUrl = doiUrl;
+  protected readonly doiLabel = doiLabel;
+  protected readonly support = publicationSupport;
 
   protected readonly labs = toSignal(this.labsService.findAll().pipe(catchError(() => of<LabDTO[]>([]))), { initialValue: [] });
   private readonly labRouteCode = toSignal(this.route.paramMap.pipe(
@@ -80,24 +119,63 @@ export class Productions {
   ), { initialValue: null });
 
   protected readonly filterFields = computed<readonly FilterField[]>(() => {
-    if (this.activeTab() === 'theses') {
-      return [
-        { key: 'year', label: 'Année', options: this.yearOptionsTheses() },
-        { key: 'supervisor', label: 'Encadrant', options: this.supervisorOptions() }
-      ];
+    switch (this.activeTab()) {
+      case 'theses':
+        return [{ key: 'supervisor', label: 'Encadrant', options: this.distinct(this.theses().map((t) => t.supervisor)) }];
+      case 'evenements':
+        return [
+          { key: 'year', label: 'Année', options: this.years(this.events().map((e) => this.yearOf(e.startDate))) },
+          { key: 'type', label: 'Type', options: this.distinct(this.events().map((e) => e.type ? EVENT_TYPE_LABELS[e.type] : '')) }
+        ];
+      case 'formations':
+        return [
+          { key: 'type', label: 'Type', options: this.distinct(this.formations().map((f) => f.type ? FORMATION_TYPE_LABELS[f.type] : '')) },
+          { key: 'level', label: 'Niveau', options: this.distinct(this.formations().map((f) => f.level ? FORMATION_LEVEL_LABELS[f.level] : '')) }
+        ];
+      default:
+        return [
+          { key: 'year', label: 'Année', options: this.years(this.publications().map((p) => String(p.publicationYear ?? ''))) },
+          { key: 'type', label: 'Type', options: this.distinct(this.publications().map((p) => p.type ? PUBLICATION_TYPE_LABELS[p.type] : '')) },
+          { key: 'author', label: 'Auteur', options: this.distinct(this.publications().flatMap((p) => p.authors ?? [])) }
+        ];
     }
-
-    return [
-      { key: 'year', label: 'Année', options: this.yearOptionsPublications() },
-      { key: 'type', label: 'Type', options: this.typeOptions() },
-      { key: 'author', label: 'Auteur', options: this.authorOptions() },
-      { key: 'venue', label: 'Journal/Conférence', options: this.venueOptions() }
-    ];
   });
 
-  protected readonly groupedPublications = computed(() => this.groupPublications(this.filterPublications(this.production()?.publications ?? [])));
-  protected readonly groupedCommunications = computed(() => this.groupPublications(this.filterPublications(this.production()?.communications ?? [])));
-  protected readonly groupedTheses = computed(() => this.groupTheses(this.filterTheses(this.production()?.theses ?? [])));
+  private readonly publications = computed(() => this.production()?.publications ?? []);
+  private readonly theses = computed(() => this.production()?.theses ?? []);
+  private readonly events = computed(() => this.production()?.events ?? []);
+  private readonly formations = computed(() => this.production()?.formations ?? []);
+
+  /** Publications by type (articles, books, chapters / conferences), each grouped by year. */
+  protected readonly publicationSections = computed<PublicationSection[]>(() => {
+    const items = this.filterPublications(this.publications());
+    return PUBLICATION_SECTIONS
+      .map(({ type, title }) => {
+        const ofType = items.filter((item) => item.type === type);
+        return { type, title, count: ofType.length, groups: this.groupByYear(ofType) };
+      })
+      .filter((section) => section.count > 0);
+  });
+
+  protected readonly defendedTheses = computed(() => this.filterTheses(this.theses())
+    .filter((thesis) => thesis.status === 'DEFENDED')
+    .sort((a, b) => (b.defenseDate ?? '').localeCompare(a.defenseDate ?? '')));
+
+  protected readonly ongoingTheses = computed(() => this.filterTheses(this.theses())
+    .filter((thesis) => thesis.status !== 'DEFENDED')
+    .sort((a, b) => (b.registrationYear ?? 0) - (a.registrationYear ?? 0)));
+
+  protected readonly filteredEvents = computed(() => {
+    const { year, type } = this.filters();
+    return this.events().filter((event) => (!year || this.yearOf(event.startDate) === year)
+      && (!type || (event.type && EVENT_TYPE_LABELS[event.type]) === type));
+  });
+
+  protected readonly filteredFormations = computed(() => {
+    const { type, level } = this.filters();
+    return this.formations().filter((formation) => (!type || (formation.type && FORMATION_TYPE_LABELS[formation.type]) === type)
+      && (!level || (formation.level && FORMATION_LEVEL_LABELS[formation.level]) === level));
+  });
 
   /*
    * Lab and tab changes always carry the tab as URL fragment ("#publications" too): the router
@@ -111,7 +189,7 @@ export class Productions {
   protected selectTab(tabId: string): void {
     const nextTab = tabId as ProductionTab;
     this.activeTab.set(nextTab);
-    this.filters.set({ year: '', type: '', author: '', venue: '', supervisor: '' });
+    this.filters.set({ ...EMPTY_FILTERS });
     this.router.navigate([], {
       relativeTo: this.route,
       fragment: nextTab,
@@ -123,96 +201,57 @@ export class Productions {
     this.filters.update((current) => ({ ...current, [event.key]: event.value }));
   }
 
-  protected readonly doiUrl = doiUrl;
-  protected readonly doiLabel = doiLabel;
-  protected readonly publicationLink = publicationLink;
-
+  /** "Authors — Title" (the support and the DOI are shown under it). */
   protected publicationLine(item: PublicationDTO): string {
     const authors = (item.authors ?? []).join(', ');
-    const venue = item.journal || item.conference || '';
-    return `${authors} — ${item.title ?? 'Sans titre'}${venue ? ` (${venue})` : ''}`;
+    return `${authors ? authors + ' — ' : ''}${item.title ?? 'Sans titre'}`;
   }
 
-  protected thesisLine(item: ThesisDTO): string {
-    const defenseYear = item.defenseDate ? new Date(item.defenseDate).getFullYear().toString() : '';
-    return `${item.author ?? 'Auteur non précisé'} — ${item.title ?? 'Sans titre'}${defenseYear ? ` (${defenseYear})` : ''}`;
+  protected eventEnd(event: ScientificEventDTO): string | null {
+    return event.endDate && event.endDate !== event.startDate ? event.endDate : null;
+  }
+
+  protected formationMeta(formation: FormationDTO): string {
+    return [
+      formation.level ? FORMATION_LEVEL_LABELS[formation.level] : '',
+      formation.speciality ?? '',
+      formation.duration ?? ''
+    ].filter(Boolean).join(' · ');
   }
 
   private filterPublications(items: readonly PublicationDTO[]): PublicationDTO[] {
-    const { year, type, author, venue } = this.filters();
-    return items.filter((item) => {
-      const yearOk = !year || String(item.publicationYear ?? '') === year;
-      const typeOk = !type || item.type === type;
-      const authorOk = !author || (item.authors ?? []).includes(author);
-      const venueValue = item.journal || item.conference || '';
-      const venueOk = !venue || venueValue === venue;
-      return yearOk && typeOk && authorOk && venueOk;
-    });
+    const { year, type, author } = this.filters();
+    return items.filter((item) => (!year || String(item.publicationYear ?? '') === year)
+      && (!type || (item.type && PUBLICATION_TYPE_LABELS[item.type]) === type)
+      && (!author || (item.authors ?? []).includes(author)));
   }
 
   private filterTheses(items: readonly ThesisDTO[]): ThesisDTO[] {
-    const { year, supervisor } = this.filters();
-    return items.filter((item) => {
-      const itemYear = item.defenseDate ? new Date(item.defenseDate).getFullYear().toString() : '';
-      const yearOk = !year || itemYear === year;
-      const supervisorOk = !supervisor || (item.supervisor ?? '') === supervisor;
-      return yearOk && supervisorOk;
-    });
+    const { supervisor } = this.filters();
+    return items.filter((item) => !supervisor || (item.supervisor ?? '') === supervisor);
   }
 
-  private groupPublications(items: readonly PublicationDTO[]): GroupedEntry<PublicationDTO>[] {
+  private groupByYear(items: readonly PublicationDTO[]): GroupedEntry<PublicationDTO>[] {
     const byYear = new Map<string, PublicationDTO[]>();
     for (const item of items) {
       const year = String(item.publicationYear ?? 'Sans année');
       byYear.set(year, [...(byYear.get(year) ?? []), item]);
     }
-
     return Array.from(byYear.entries())
       .sort(([a], [b]) => Number(b) - Number(a))
       .map(([year, entries]) => ({ year, entries }));
   }
 
-  private groupTheses(items: readonly ThesisDTO[]): GroupedEntry<ThesisDTO>[] {
-    const byYear = new Map<string, ThesisDTO[]>();
-    for (const item of items) {
-      const year = item.defenseDate ? String(new Date(item.defenseDate).getFullYear()) : 'Sans année';
-      byYear.set(year, [...(byYear.get(year) ?? []), item]);
-    }
-
-    return Array.from(byYear.entries())
-      .sort(([a], [b]) => Number(b) - Number(a))
-      .map(([year, entries]) => ({ year, entries }));
+  private yearOf(date: string | null | undefined): string {
+    return date ? date.slice(0, 4) : '';
   }
 
-  private yearOptionsPublications(): string[] {
-    const activeList = this.activeTab() === 'communications' ? this.production()?.communications ?? [] : this.production()?.publications ?? [];
-    return [...new Set(activeList.map((item) => String(item.publicationYear ?? '')).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
+  private years(values: readonly string[]): string[] {
+    return this.distinct(values).sort((a, b) => Number(b) - Number(a));
   }
 
-  private typeOptions(): string[] {
-    const activeList = this.activeTab() === 'communications' ? this.production()?.communications ?? [] : this.production()?.publications ?? [];
-    return [...new Set(activeList.map((item) => item.type ?? '').filter(Boolean))];
-  }
-
-  private authorOptions(): string[] {
-    const activeList = this.activeTab() === 'communications' ? this.production()?.communications ?? [] : this.production()?.publications ?? [];
-    return [...new Set(activeList.flatMap((item) => item.authors ?? []).filter(Boolean))];
-  }
-
-  private venueOptions(): string[] {
-    const activeList = this.activeTab() === 'communications' ? this.production()?.communications ?? [] : this.production()?.publications ?? [];
-    return [...new Set(activeList.map((item) => item.journal || item.conference || '').filter(Boolean))];
-  }
-
-  private yearOptionsTheses(): string[] {
-    const theses = this.production()?.theses ?? [];
-    return [...new Set(theses.map((item) => item.defenseDate ? String(new Date(item.defenseDate).getFullYear()) : '').filter(Boolean))]
-      .sort((a, b) => Number(b) - Number(a));
-  }
-
-  private supervisorOptions(): string[] {
-    const theses = this.production()?.theses ?? [];
-    return [...new Set(theses.map((item) => item.supervisor ?? '').filter(Boolean))];
+  private distinct(values: readonly (string | null | undefined)[]): string[] {
+    return [...new Set(values.map((value) => (value ?? '').trim()).filter(Boolean))];
   }
 
   private readonly syncRouteEffect = effect(() => {
@@ -220,16 +259,17 @@ export class Productions {
     const selectedCode = this.labCode();
     const fragment = this.routeFragment()?.toLowerCase() ?? '';
     const tabFromCode = this.tabFromLegacyRoute(rawCode);
+    const tabFromFragment = this.tabFromLegacyRoute(fragment);
 
     if (tabFromCode && this.activeTab() !== tabFromCode) {
       this.activeTab.set(tabFromCode);
-      this.filters.set({ year: '', type: '', author: '', venue: '', supervisor: '' });
-    } else if (fragment && this.tabFromLegacyRoute(fragment) && this.activeTab() !== this.tabFromLegacyRoute(fragment)) {
-      this.activeTab.set(this.tabFromLegacyRoute(fragment) as ProductionTab);
-      this.filters.set({ year: '', type: '', author: '', venue: '', supervisor: '' });
+      this.filters.set({ ...EMPTY_FILTERS });
+    } else if (!tabFromCode && tabFromFragment && this.activeTab() !== tabFromFragment) {
+      this.activeTab.set(tabFromFragment);
+      this.filters.set({ ...EMPTY_FILTERS });
     } else if (!fragment && !tabFromCode && this.activeTab() !== 'publications') {
       this.activeTab.set('publications');
-      this.filters.set({ year: '', type: '', author: '', venue: '', supervisor: '' });
+      this.filters.set({ ...EMPTY_FILTERS });
     }
 
     if (!selectedCode) return;
@@ -244,11 +284,25 @@ export class Productions {
     }
   });
 
+  /** Tab named by an old or a short address: /production/theses, #evenements, #communications... */
   private tabFromLegacyRoute(code: string): ProductionTab | null {
-    if (code === 'publications') return 'publications';
-    if (code === 'communication' || code === 'communications') return 'communications';
-    if (code === 'theses' || code === 'thèse' || code === 'theses') return 'theses';
-    return null;
+    switch (code) {
+      case 'publications':
+      case 'communication':
+      case 'communications':
+        return 'publications';
+      case 'theses':
+      case 'thèses':
+        return 'theses';
+      case 'evenements':
+      case 'événements':
+      case 'events':
+        return 'evenements';
+      case 'formations':
+        return 'formations';
+      default:
+        return null;
+    }
   }
 
   private labIdentifier(lab: LabDTO | null | undefined): string {

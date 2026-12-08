@@ -10,6 +10,8 @@ export class EnhancedMemberCardComponent {
   readonly name = input.required<string>();
   readonly grade = input('');
   readonly speciality = input('');
+  /** Public contact address, shown under the speciality. */
+  readonly email = input('');
   readonly role = input('');
   readonly avatar = input('images/members/member.png');
   /** Adds a profile button that emits {@link open}. */

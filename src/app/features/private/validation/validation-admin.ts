@@ -10,6 +10,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { PublicationDTO } from '../../../core/models/api.models';
 import { PublicationsService } from '../../../core/services/publications.service';
+import { doiUrl, publicationSupport } from '../../../core/utils/publication-links';
 import { AdminCrudPage } from '../shared/admin-crud-page';
 import { apiErrorMessage, matchesSearch } from '../shared/admin-utils';
 import { PUBLICATION_TYPE_LABELS } from '../shared/labels';
@@ -28,7 +29,7 @@ type Decision = 'validate' | 'reject';
     AdminPageHeaderComponent, PublicationDuplicatesComponent],
   template: `
     <app-admin-page-header title="À valider"
-      subtitle="Publications et communications soumises par les chercheurs. Une fois validées, elles apparaissent sur le site public."
+      subtitle="Publications soumises par les chercheurs et les doctorants. Une fois validées, elles apparaissent sur le site public."
       [search]="search()" (searchChange)="search.set($event)" />
 
     <section class="admin-panel admin-panel--flush">
@@ -48,7 +49,7 @@ type Decision = 'validate' | 'reject';
               <strong>{{ publication.title }}</strong>
               <div class="admin-muted">{{ summary(publication) }}</div>
             </td>
-            <td><p-tag [value]="typeLabels[publication.type] || publication.type" [severity]="publication.type === 'COMMUNICATION' ? 'warn' : 'info'" /></td>
+            <td><p-tag [value]="typeLabels[publication.type] || publication.type" [severity]="publication.type === 'ARTICLE' ? 'info' : publication.type === 'BOOK' ? 'success' : 'warn'" /></td>
             <td>{{ publication.createdByName || '—' }}</td>
             <td>{{ publication.submittedAt ? (publication.submittedAt | date: 'dd/MM/yyyy') : '—' }}</td>
             <td class="admin-actions">
@@ -70,13 +71,10 @@ type Decision = 'validate' | 'reject';
             <div><dt>Titre</dt><dd>{{ publication.title }}</dd></div>
             <div><dt>Auteurs</dt><dd>{{ (publication.authors || []).join(', ') || '—' }}</dd></div>
             <div><dt>Type</dt><dd>{{ typeLabels[publication.type || ''] || publication.type }} · {{ publication.publicationYear || 's. d.' }}</dd></div>
-            <div><dt>Support</dt><dd>{{ publication.journal || publication.conference || '—' }} @if (publication.pages) { · p. {{ publication.pages }} }</dd></div>
-            <div><dt>Source</dt>
+            <div><dt>Support</dt><dd>{{ support(publication) || '—' }}</dd></div>
+            <div><dt>DOI</dt>
               <dd>
-                @if (publication.doi) { <a [href]="'https://doi.org/' + publication.doi" target="_blank" rel="noopener">DOI {{ publication.doi }}</a> }
-                @if (publication.doi && publication.link) { · }
-                @if (publication.link) { <a [href]="publication.link" target="_blank" rel="noopener">Lien</a> }
-                @if (!publication.doi && !publication.link) { — }
+                @if (doiUrl(publication.doi); as doiHref) { <a [href]="doiHref" target="_blank" rel="noopener">{{ publication.doi }}</a> } @else { — }
               </dd>
             </div>
             <div><dt>Soumise par</dt><dd>{{ publication.createdByName || '—' }} · {{ publication.labAcronym }}</dd></div>
@@ -112,9 +110,13 @@ export class ValidationAdmin extends AdminCrudPage<PublicationDTO> {
   protected readonly decision = signal<Decision | null>(null);
   protected readonly duplicates = signal<PublicationDTO[]>([]);
 
+  protected readonly support = publicationSupport;
+  protected readonly doiUrl = doiUrl;
+
   /** "Authors · Journal · 2024 · LaRESI", skipping what is missing. */
   protected summary(publication: PublicationDTO): string {
-    return [(publication.authors ?? []).join(', '), publication.journal || publication.conference, publication.publicationYear, publication.labAcronym]
+    return [(publication.authors ?? []).join(', '), publication.journal || publication.publisher || publication.containerTitle,
+      publication.publicationYear, publication.labAcronym]
       .filter((part) => part !== undefined && part !== null && part !== '')
       .join(' · ');
   }
@@ -127,7 +129,7 @@ export class ValidationAdmin extends AdminCrudPage<PublicationDTO> {
   }
 
   protected matches(publication: PublicationDTO, term: string): boolean {
-    return matchesSearch(term, publication.title, publication.journal, publication.conference, publication.publicationYear,
+    return matchesSearch(term, publication.title, publication.journal, publication.publisher, publication.containerTitle, publication.publicationYear,
       publication.labAcronym, publication.createdByName, ...(publication.authors ?? []));
   }
 

@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 
-export type UploadFolder = 'members' | 'collaborations' | 'labs' | 'misc';
+export type UploadFolder = 'members' | 'collaborations' | 'labs' | 'events' | 'misc';
 
 @Injectable({ providedIn: 'root' })
 export class FilesService {

@@ -1,7 +1,7 @@
 <section class="internal-page">
   <app-page-hero
     [title]="'Productions — ' + (selectedLab()?.titleFr || selectedLab()?.acronym || labCode())"
-    subtitle="Publications, communications et thèses des laboratoires."
+    subtitle="Publications scientifiques, thèses, événements scientifiques et formations des laboratoires."
     image="images/labs/lab1.webp"
     mobileImage="images/labs/lab1-mobile.webp"
   />
@@ -23,81 +23,129 @@
       <app-spinner message="Chargement des productions..." />
     } @else if (error()) {
       <p class="internal-page__lead">{{ error() }}</p>
-    } @else if (activeTab() === 'publications') {
-      @if (groupedPublications().length === 0) {
-        <app-empty-state message="Aucune publication disponible pour ces filtres." />
-      } @else {
-        @for (group of groupedPublications(); track group.year) {
-          <section class="year-group">
-            <h3>{{ group.year }}</h3>
-            <ul class="production-items-grid">
-              @for (item of group.entries; track item.id || item.title) {
-                <li class="publication-row">
-                  <span>{{ publicationLine(item) }}</span>
-                  @if (doiUrl(item.doi) || publicationLink(item)) {
-                    <span class="publication-sources">
-                      @if (doiUrl(item.doi); as doiHref) {
-                        <a [href]="doiHref" target="_blank" rel="noopener noreferrer">
-                          <i class="pi pi-external-link"></i> {{ doiLabel(item.doi) ? 'DOI : ' + doiLabel(item.doi) : 'Source' }}
-                        </a>
-                      }
-                      @if (publicationLink(item); as linkHref) {
-                        <a [href]="linkHref" target="_blank" rel="noopener noreferrer">
-                          <i class="pi pi-link"></i> Lien vers la publication
-                        </a>
-                      }
-                    </span>
-                  }
-                </li>
-              }
-            </ul>
-          </section>
-        }
-      }
-    } @else if (activeTab() === 'communications') {
-      @if (groupedCommunications().length === 0) {
-        <app-empty-state message="Aucune communication disponible pour ces filtres." />
-      } @else {
-        @for (group of groupedCommunications(); track group.year) {
-          <section class="year-group">
-            <h3>{{ group.year }}</h3>
-            <ul class="production-items-grid">
-              @for (item of group.entries; track item.id || item.title) {
-                <li class="publication-row">
-                  <span>{{ publicationLine(item) }}</span>
-                  @if (doiUrl(item.doi) || publicationLink(item)) {
-                    <span class="publication-sources">
-                      @if (doiUrl(item.doi); as doiHref) {
-                        <a [href]="doiHref" target="_blank" rel="noopener noreferrer">
-                          <i class="pi pi-external-link"></i> {{ doiLabel(item.doi) ? 'DOI : ' + doiLabel(item.doi) : 'Source' }}
-                        </a>
-                      }
-                      @if (publicationLink(item); as linkHref) {
-                        <a [href]="linkHref" target="_blank" rel="noopener noreferrer">
-                          <i class="pi pi-link"></i> Lien vers la publication
-                        </a>
-                      }
-                    </span>
-                  }
-                </li>
-              }
-            </ul>
-          </section>
-        }
-      }
     } @else {
-      @if (groupedTheses().length === 0) {
-        <app-empty-state message="Aucune thèse disponible pour ces filtres." />
-      } @else {
-        @for (group of groupedTheses(); track group.year) {
-          <section class="year-group">
-            <h3>{{ group.year }}</h3>
-            <ul class="production-items-grid">
-              @for (item of group.entries; track item.id || item.title) {
-                <li class="publication-row">{{ thesisLine(item) }}</li>
+      @switch (activeTab()) {
+        @case ('publications') {
+          @if (publicationSections().length === 0) {
+            <app-empty-state message="Aucune publication disponible pour ces filtres." />
+          }
+          @for (section of publicationSections(); track section.type) {
+            <section class="production-section">
+              <h2 class="production-section__title">{{ section.title }} <span>({{ section.count }})</span></h2>
+              @for (group of section.groups; track group.year) {
+                <section class="year-group">
+                  <h3>{{ group.year }}</h3>
+                  <ul class="production-items-grid">
+                    @for (item of group.entries; track item.id || item.title) {
+                      <li class="publication-row">
+                        <span>{{ publicationLine(item) }}</span>
+                        @if (support(item)) {
+                          <span class="publication-support">{{ support(item) }}</span>
+                        }
+                        @if (doiUrl(item.doi); as doiHref) {
+                          <span class="publication-sources">
+                            <a [href]="doiHref" target="_blank" rel="noopener noreferrer">
+                              <i class="pi pi-external-link"></i> {{ doiLabel(item.doi) ? 'DOI : ' + doiLabel(item.doi) : 'Source' }}
+                            </a>
+                          </span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </section>
               }
-            </ul>
-          </section>
+            </section>
+          }
+        }
+
+        @case ('theses') {
+          @if (defendedTheses().length === 0 && ongoingTheses().length === 0) {
+            <app-empty-state message="Aucune thèse disponible pour ces filtres." />
+          }
+          @if (defendedTheses().length > 0) {
+            <section class="production-section">
+              <h2 class="production-section__title">Thèses soutenues <span>({{ defendedTheses().length }})</span></h2>
+              <ul class="production-items-grid">
+                @for (thesis of defendedTheses(); track thesis.id || thesis.title) {
+                  <li class="publication-row">
+                    <span><strong>{{ thesis.author }}</strong> — {{ thesis.title }}</span>
+                    <span class="publication-support">
+                      @if (thesis.supervisor) { Encadrant : {{ thesis.supervisor }} · }
+                      Soutenue le {{ thesis.defenseDate | date: 'dd/MM/yyyy' }}
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+          @if (ongoingTheses().length > 0) {
+            <section class="production-section">
+              <h2 class="production-section__title">Thèses en cours <span>({{ ongoingTheses().length }})</span></h2>
+              <ul class="production-items-grid">
+                @for (thesis of ongoingTheses(); track thesis.id || thesis.title) {
+                  <li class="publication-row">
+                    <span><strong>{{ thesis.author }}</strong> — {{ thesis.title }}</span>
+                    @if (thesis.supervisor || thesis.registrationYear) {
+                      <span class="publication-support">
+                        @if (thesis.supervisor) { Encadrant : {{ thesis.supervisor }} }
+                        @if (thesis.supervisor && thesis.registrationYear) { · }
+                        @if (thesis.registrationYear) { Inscription en {{ thesis.registrationYear }} }
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+
+        @case ('evenements') {
+          @if (filteredEvents().length === 0) {
+            <app-empty-state message="Aucun événement scientifique pour ces filtres." />
+          }
+          <ul class="production-items-grid">
+            @for (event of filteredEvents(); track event.id || event.title) {
+              <li class="publication-row production-card">
+                <span class="production-card__meta">
+                  <span class="production-card__tag">{{ eventTypeLabels[event.type || ''] || event.type }}</span>
+                  {{ event.startDate | date: 'dd/MM/yyyy' }}@if (eventEnd(event); as end) { – {{ end | date: 'dd/MM/yyyy' }} }
+                  @if (event.location) { · {{ event.location }} }
+                </span>
+                <strong>{{ event.title }}</strong>
+                @if (event.organizers) {
+                  <span class="publication-support">Organisation : {{ event.organizers }}</span>
+                }
+                @if (event.description) {
+                  <span>{{ event.description }}</span>
+                }
+                @if (event.link) {
+                  <span class="publication-sources">
+                    <a [href]="event.link" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link"></i> Site de l’événement</a>
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @case ('formations') {
+          @if (filteredFormations().length === 0) {
+            <app-empty-state message="Aucune formation pour ces filtres." />
+          }
+          <ul class="production-items-grid">
+            @for (formation of filteredFormations(); track formation.id || formation.title) {
+              <li class="publication-row production-card">
+                <span class="production-card__meta">
+                  <span class="production-card__tag">{{ formationTypeLabels[formation.type || ''] || formation.type }}</span>
+                  {{ formationMeta(formation) }}
+                </span>
+                <strong>{{ formation.title }}</strong>
+                @if (formation.description) {
+                  <span>{{ formation.description }}</span>
+                }
+              </li>
+            }
+          </ul>
         }
       }
     }

@@ -50,6 +50,18 @@ export const PRIVATE_ROUTES: Routes = [
         loadComponent: () => import('./theses/theses-admin').then((m) => m.ThesesAdmin)
       },
       {
+        path: 'evenements',
+        title: 'Événements scientifiques | ENSA Labs',
+        data: { roles: ROUTE_ROLES.PRODUCTION_EDITORS },
+        loadComponent: () => import('./events/events-admin').then((m) => m.EventsAdmin)
+      },
+      {
+        path: 'formations',
+        title: 'Formations | ENSA Labs',
+        data: { roles: ROUTE_ROLES.PRODUCTION_EDITORS },
+        loadComponent: () => import('./formations/formations-admin').then((m) => m.FormationsAdmin)
+      },
+      {
         path: 'collaborations',
         title: 'Collaborations | ENSA Labs',
         data: { roles: ROUTE_ROLES.MANAGERS },
