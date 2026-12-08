@@ -48,6 +48,8 @@ interface TeamModel {
   themes: string[];
 }
 
+const AFFILIATION_INSTITUTION = 'National School of Applied Sciences Beni Mellal, Sultan Moulay Slimane University, Beni Mellal, Morocco';
+
 @Component({
   selector: 'app-lab-presentation',
   imports: [
@@ -191,6 +193,16 @@ export class LabPresentation {
       this.toMemberCard(lab?.representantDoctorants, 'Représentant des doctorants')
     ];
     return seats.filter((member) => !!member.name);
+  });
+
+  /**
+   * Affiliation line used in publications: the lab's English name (without the acronym in
+   * parentheses), then the school, the university and the city.
+   */
+  protected readonly affiliation = computed(() => {
+    const lab = this.lab();
+    const name = (lab?.titleEn ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+    return name ? `${name}, ${AFFILIATION_INSTITUTION}` : '';
   });
 
   protected readonly hasAbout = computed(() => {

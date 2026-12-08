@@ -154,6 +154,8 @@ export interface FormationDTO {
   /** Free text, e.g. "2 ans", "3 jours". */
   duration?: string;
   description?: string;
+  /** Page with the full programme and registration. */
+  link?: string;
   labAcronym?: string;
 }
 

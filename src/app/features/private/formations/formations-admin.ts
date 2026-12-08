@@ -81,6 +81,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           </label>
         </div>
         <label class="admin-field"><span>Description</span><textarea pTextarea formControlName="description" rows="4" maxlength="4000"></textarea></label>
+        <label class="admin-field"><span>Lien (programme, préinscription)</span><input pInputText type="url" formControlName="link" maxlength="1000" placeholder="https://…" /></label>
       </form>
       <ng-template #footer>
         <p-button label="Annuler" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
@@ -105,6 +106,7 @@ export class FormationsAdmin extends AdminCrudPage<FormationDTO> {
     speciality: [''],
     duration: [''],
     description: [''],
+    link: [''],
     labAcronym: ['', Validators.required]
   });
 
@@ -133,6 +135,7 @@ export class FormationsAdmin extends AdminCrudPage<FormationDTO> {
       speciality: formation.speciality ?? '',
       duration: formation.duration ?? '',
       description: formation.description ?? '',
+      link: formation.link ?? '',
       labAcronym: formation.labAcronym ?? ''
     });
     this.dialogVisible.set(true);
@@ -151,6 +154,7 @@ export class FormationsAdmin extends AdminCrudPage<FormationDTO> {
       speciality: value.speciality?.trim() || undefined,
       duration: value.duration?.trim() || undefined,
       description: value.description?.trim() || undefined,
+      link: value.link?.trim() || undefined,
       labAcronym: value.labAcronym ?? undefined
     };
     const id = this.editingId();

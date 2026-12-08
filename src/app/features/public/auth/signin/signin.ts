@@ -17,6 +17,9 @@ interface TestProfileCredentials {
   password: string;
 }
 
+/** Default password of the seeded admin account (UserSeeder.DEFAULT_ADMIN_PASSWORD). */
+const SEED_ADMIN_PASSWORD = 'AA111';
+
 @Component({
   selector: 'app-signin',
   imports: [ReactiveFormsModule, RouterLink],
@@ -152,11 +155,14 @@ export class Signin {
    * Seeded researchers use their CIN as password: (firstName + lastName) in
    * upper case, cut or padded with zeros to 8 characters (see UserSeeder).
    * The username is "firstname.lastname", so the CIN can be rebuilt from it.
-   * The admin password is not derived from the seed, so it stays empty.
+   * The seeded admin uses the default admin password of UserSeeder.
    */
   private seedPasswordFor(username: string): string {
-    if (!username || username === 'admin') {
+    if (!username) {
       return '';
+    }
+    if (username === 'admin') {
+      return SEED_ADMIN_PASSWORD;
     }
     return (username.replace('.', '').toUpperCase() + '00000000').substring(0, 8);
   }

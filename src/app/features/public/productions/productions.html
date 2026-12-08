@@ -143,6 +143,11 @@
                 @if (formation.description) {
                   <span>{{ formation.description }}</span>
                 }
+                @if (formation.link) {
+                  <span class="publication-sources">
+                    <a [href]="formation.link" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link"></i> Programme et préinscription</a>
+                  </span>
+                }
               </li>
             }
           </ul>

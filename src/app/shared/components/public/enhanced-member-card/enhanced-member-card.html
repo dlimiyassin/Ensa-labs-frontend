@@ -1,31 +1,37 @@
 <article class="member-card" [class.is-interactive]="interactive()">
-  <img [src]="avatar()" alt="" class="member-card__avatar" loading="lazy" />
-  <div class="member-card__body">
-    <div class="member-card__header">
-      <h4>
+  @if (role()) {
+    <span class="member-card__role" [class.is-leader]="hasLeadershipRole()">
+      <i class="pi" [class.pi-star-fill]="hasLeadershipRole()" [class.pi-users]="!hasLeadershipRole()" aria-hidden="true"></i>
+      {{ role() }}
+    </span>
+  }
+
+  <div class="member-card__identity">
+    <img [src]="avatar()" alt="" class="member-card__avatar" loading="lazy" />
+    <div class="member-card__heading">
+      <h4 class="member-card__name" [title]="name()">
         @if (interactive()) {
           <button type="button" class="member-card__open" (click)="open.emit()">{{ name() }}</button>
         } @else {
           {{ name() }}
         }
       </h4>
-      @if (role() && hasLeadershipRole()) {
-        <span class="member-card__role-seal">{{ role() }}</span>
+      @if (grade()) {
+        <span class="member-card__grade">{{ grade() }}</span>
       }
     </div>
-    @if (grade()) {
-      <span class="member-card__badge">{{ grade() }}</span>
-    }
-    @if (speciality()) {
-      <p class="mt-3 max-w-[20ch] truncate">
-        {{ speciality() }}
-      </p>
-    }
-    @if (email()) {
-      <a class="member-card__email" [href]="'mailto:' + email()"><i class="pi pi-envelope"></i> {{ email() }}</a>
-    }
-    @if (role() && !hasLeadershipRole()) {
-      <p>Rôle : {{ role() }}</p>
-    }
   </div>
+
+  @if (speciality()) {
+    <p class="member-card__speciality" [title]="speciality()">{{ speciality() }}</p>
+  }
+
+  @if (email()) {
+    <footer class="member-card__footer">
+      <a class="member-card__email" [href]="'mailto:' + email()" [title]="email()">
+        <i class="pi pi-envelope" aria-hidden="true"></i>
+        <span>{{ email() }}</span>
+      </a>
+    </footer>
+  }
 </article>

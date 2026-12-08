@@ -43,7 +43,10 @@ interface PublicationSection {
 
 type ProductionTab = 'publications' | 'theses' | 'evenements' | 'formations';
 
-const EMPTY_FILTERS: Record<string, string> = { year: '', type: '', author: '', supervisor: '', level: '' };
+const EMPTY_FILTERS: Record<string, string> = { year: '', type: '', author: '', supervisor: '', status: '', level: '' };
+
+const THESIS_STATUS_DEFENDED = 'Soutenue';
+const THESIS_STATUS_ONGOING = 'En cours';
 
 /** Plural titles of the publication sections, in display order. */
 const PUBLICATION_SECTIONS: readonly { type: PublicationType; title: string }[] = [
@@ -121,7 +124,10 @@ export class Productions {
   protected readonly filterFields = computed<readonly FilterField[]>(() => {
     switch (this.activeTab()) {
       case 'theses':
-        return [{ key: 'supervisor', label: 'Encadrant', options: this.distinct(this.theses().map((t) => t.supervisor)) }];
+        return [
+          { key: 'supervisor', label: 'Encadrant', options: this.distinct(this.theses().map((t) => t.supervisor)) },
+          { key: 'status', label: 'Statut', options: [THESIS_STATUS_DEFENDED, THESIS_STATUS_ONGOING] }
+        ];
       case 'evenements':
         return [
           { key: 'year', label: 'Année', options: this.years(this.events().map((e) => this.yearOf(e.startDate))) },
@@ -157,11 +163,11 @@ export class Productions {
       .filter((section) => section.count > 0);
   });
 
-  protected readonly defendedTheses = computed(() => this.filterTheses(this.theses())
+  protected readonly defendedTheses = computed(() => this.filters()['status'] === THESIS_STATUS_ONGOING ? [] : this.filterTheses(this.theses())
     .filter((thesis) => thesis.status === 'DEFENDED')
     .sort((a, b) => (b.defenseDate ?? '').localeCompare(a.defenseDate ?? '')));
 
-  protected readonly ongoingTheses = computed(() => this.filterTheses(this.theses())
+  protected readonly ongoingTheses = computed(() => this.filters()['status'] === THESIS_STATUS_DEFENDED ? [] : this.filterTheses(this.theses())
     .filter((thesis) => thesis.status !== 'DEFENDED')
     .sort((a, b) => (b.registrationYear ?? 0) - (a.registrationYear ?? 0)));
 

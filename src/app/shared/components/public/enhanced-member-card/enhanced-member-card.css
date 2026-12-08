@@ -1,96 +1,160 @@
+:host {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+
 .member-card {
-  border: 1px solid color-mix(in srgb, var(--blue-color) 12%, #fff);
-  border-radius: 0.95rem;
-  padding: 0.9rem;
-  background: color-mix(in srgb, #fff 92%, var(--surface-ground));
+  position: relative;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 0.75rem;
-  transition: transform 220ms ease, background 220ms ease, border-color 220ms ease;
+  height: 100%;
+  min-width: 0;
+  padding: 1.1rem 1.1rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--blue-color) 12%, #fff);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -18px rgb(15 23 42 / 0.25);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .member-card:hover {
   transform: translateY(-2px);
-  background: color-mix(in srgb, #fff 96%, var(--blue-color));
-  border-color: color-mix(in srgb, var(--blue-color) 24%, #fff);
+  border-color: color-mix(in srgb, var(--blue-color) 28%, #fff);
+  box-shadow: 0 2px 4px rgb(15 23 42 / 0.05), 0 16px 32px -20px color-mix(in srgb, var(--blue-color) 55%, transparent);
 }
 
-.member-card__avatar {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid color-mix(in srgb, var(--blue-color) 22%, #fff);
-  flex-shrink: 0;
-}
-
-.member-card__body {
-  display: grid;
-  gap: 0.35rem;
-  width: 100%;
-}
-
-.member-card__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: .5rem;
-}
-
-.member-card__body h4 {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-color);
-}
-
-.member-card__role-seal {
+/* Role tag: same look for every council seat, warmer for the direction. */
+.member-card__role {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  padding: .22rem .65rem;
+  gap: 0.35rem;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.25rem 0.65rem;
   border-radius: 999px;
-  font-size: .68rem;
-  line-height: 1.2;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-size: 0.66rem;
   font-weight: 700;
-  white-space: nowrap;
-  border: 1px solid color-mix(in srgb, var(--orange-color) 34%, #fff);
+  line-height: 1.25;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--blue-color) 78%, #0b1f3a);
+  border: 1px solid color-mix(in srgb, var(--blue-color) 26%, #fff);
+  background: color-mix(in srgb, var(--blue-color) 9%, #fff);
+}
+
+.member-card__role .pi {
+  font-size: 0.62rem;
+}
+
+.member-card__role.is-leader {
   color: color-mix(in srgb, var(--orange-color) 40%, #5b2f00);
+  border-color: color-mix(in srgb, var(--orange-color) 34%, #fff);
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--orange-color) 22%, #fff) 0%,
-    color-mix(in srgb, var(--blue-color) 11%, #fff) 100%
+    color-mix(in srgb, var(--blue-color) 10%, #fff) 100%
   );
-  box-shadow: 0 10px 14px -14px color-mix(in srgb, var(--orange-color) 88%, transparent);
 }
 
-.member-card__badge {
-  width: fit-content;
-  font-size: 0.72rem;
+.member-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.member-card__avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue-color) 25%, #fff);
+}
+
+.member-card__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.member-card__name {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-color);
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.member-card__grade {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.4rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--blue-color);
-  border: 1px solid color-mix(in srgb, var(--blue-color) 20%, #fff);
   background: color-mix(in srgb, var(--blue-color) 8%, #fff);
-  border-radius: 999px;
-  padding: 0.12rem 0.52rem;
+  border: 1px solid color-mix(in srgb, var(--blue-color) 18%, #fff);
 }
 
-.member-card__body p {
+.member-card__speciality {
   margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: var(--text-color-secondary, var(--text-color));
-  font-size: 0.82rem;
-  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.member-card.is-interactive {
+.member-card__footer {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid color-mix(in srgb, var(--blue-color) 10%, #fff);
+  min-width: 0;
+}
+
+.member-card__email {
   position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: 0.83rem;
+  color: var(--blue-color);
+  text-decoration: none;
 }
 
+.member-card__email span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-card__email:hover span {
+  text-decoration: underline;
+}
+
+/* Whole card opens the profile; the e-mail link stays clickable above it. */
 .member-card__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
   text-align: start;
   cursor: pointer;
 }
@@ -99,7 +163,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 0.95rem;
+  border-radius: 1rem;
+}
+
+.member-card.is-interactive:hover .member-card__open {
+  color: var(--blue-color);
 }
 
 .member-card:has(.member-card__open:focus-visible) {
@@ -107,17 +175,13 @@
   outline-offset: 2px;
 }
 
-.member-card__email {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.4rem;
-  color: var(--blue-color);
-  font-size: 0.85rem;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
+@media (max-width: 480px) {
+  .member-card {
+    padding: 0.95rem;
+  }
 
-.member-card__email:hover {
-  text-decoration: underline;
+  .member-card__avatar {
+    width: 48px;
+    height: 48px;
+  }
 }
