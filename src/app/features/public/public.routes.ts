@@ -54,7 +54,7 @@ export const PUBLIC_ROUTES: Routes = [
 
 /**
  * Sends an address of the former "Production" page to the page that now holds its content:
- * theses are under Formations > Formations doctorales.
+ * theses are under Formations > Thèses.
  */
 function legacyProductionRedirect({ params, fragment }: { params: Record<string, string>; fragment: string | null }) {
   const code = (params['code'] ?? '').toLowerCase();
@@ -63,7 +63,7 @@ function legacyProductionRedirect({ params, fragment }: { params: Record<string,
   const router = inject(Router);
   switch (tab) {
     case 'theses':
-      return router.createUrlTree(['/formations', ...lab], { fragment: 'doctorat' });
+      return router.createUrlTree(['/formations', ...lab], { fragment: 'theses' });
     case 'evenements':
       return router.createUrlTree(['/evenements', ...lab]);
     case 'formations':

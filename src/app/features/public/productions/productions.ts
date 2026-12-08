@@ -67,10 +67,10 @@ const PAGES: Record<ProductionPage, PageConfig> = {
   },
   formations: {
     title: 'Formations',
-    subtitle: 'Masters et formations doctorales rattachés au laboratoire.',
+    subtitle: 'Masters et thèses rattachés au laboratoire.',
     tabs: [
       { id: 'masters', label: 'Masters' },
-      { id: 'doctorat', label: 'Formations doctorales' }
+      { id: 'theses', label: 'Thèses' }
     ]
   }
 };
@@ -188,7 +188,7 @@ export class Productions {
       case 'evenements':
         return [{ key: 'year', label: 'Année', options: this.years(this.events().map((e) => this.yearOf(e.startDate))) }];
       case 'formations':
-        return this.activeTab() === 'doctorat'
+        return this.activeTab() === 'theses'
           ? [
             {
               key: 'supervisor', label: 'Encadrant',
@@ -344,9 +344,10 @@ export class Productions {
       case 'conférences': return 'chapitres';
       case 'article': return 'articles';
       case 'master': return 'masters';
-      case 'theses':
       case 'thèses':
-      case 'doctorales': return 'doctorat';
+      case 'these':
+      case 'doctorat':
+      case 'doctorales': return 'theses';
       default: return fragment;
     }
   }
