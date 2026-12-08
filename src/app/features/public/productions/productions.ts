@@ -52,11 +52,12 @@ interface PageConfig {
 const PAGES: Record<ProductionPage, PageConfig> = {
   publications: {
     title: 'Publications',
-    subtitle: 'Livres, chapitres et communications de conférence, articles scientifiques.',
+    subtitle: 'Articles scientifiques, livres, chapitres et communications de conférence.',
+    /** Articles first: the page opens on them. */
     tabs: [
+      { id: 'articles', label: 'Articles scientifiques' },
       { id: 'livres', label: 'Livres' },
-      { id: 'chapitres', label: 'Chapitres / Conférences' },
-      { id: 'articles', label: 'Articles scientifiques' }
+      { id: 'chapitres', label: 'Chapitres / Conférences' }
     ]
   },
   evenements: {

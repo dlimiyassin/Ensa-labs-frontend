@@ -203,24 +203,15 @@ export class AppNavbar {
     this.expandedMobileItem.set(null);
   }
 
-  /** One entry per lab with the parts of its page; a short status line while the list is loading or unavailable. */
+  /** One entry per lab; a short status line while the list is loading or unavailable. */
   private labSections(): NavSection[] {
     const labs = this.labDirectory.labs();
     if (labs.length > 0) {
-      return labs.map((lab) => {
-        const route = `/laboratoires/${lab.acronym}`;
-        return {
-          label: lab.acronym,
-          subLabel: lab.shortTitle ? `${lab.acronym} — ${lab.shortTitle}` : lab.acronym,
-          subLinks: [
-            { label: 'Présentation', route },
-            { label: 'Conseil du laboratoire', route, fragment: 'direction' },
-            { label: 'Membres', route, fragment: 'membres' },
-            { label: 'Équipes', route, fragment: 'equipes' },
-            { label: 'Axes', route, fragment: 'axes' }
-          ]
-        };
-      });
+      return labs.map((lab) => ({
+        label: lab.acronym,
+        subLabel: lab.shortTitle,
+        subLinks: [{ label: lab.acronym, route: `/laboratoires/${lab.acronym}` }]
+      }));
     }
     const status = this.labDirectory.loaded() ? 'Aucun laboratoire disponible' : 'Chargement…';
     return [{ label: 'status', subLabel: status }];
@@ -244,9 +235,9 @@ export class AppNavbar {
         {
           label: 'Publications',
           links: [
+            { label: 'Articles scientifiques', route: '/publications', fragment: 'articles' },
             { label: 'Livres', route: '/publications', fragment: 'livres' },
-            { label: 'Chapitres / Conférences', route: '/publications', fragment: 'chapitres' },
-            { label: 'Articles scientifiques', route: '/publications', fragment: 'articles' }
+            { label: 'Chapitres / Conférences', route: '/publications', fragment: 'chapitres' }
           ]
         }
       ]
