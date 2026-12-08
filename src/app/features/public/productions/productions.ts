@@ -9,7 +9,7 @@ import { LabsService } from '../../../core/services/labs.service';
 import { ProductionsService } from '../../../core/services/productions.service';
 import {
   FormationDTO,
-  LabDTO,
+  LabSummaryDTO,
   ProductionDTO,
   PublicationDTO,
   PublicationType,
@@ -122,8 +122,8 @@ export class Productions {
   );
   protected readonly config = computed(() => PAGES[this.page()]);
 
-  /** One request for the lab list, shared by the lab buttons and the data loading. */
-  private readonly labs$ = this.labsService.findAll().pipe(catchError(() => of<LabDTO[]>([])), shareReplay(1));
+  /** One request for the light lab list (names only), shared by the lab buttons and the data loading. */
+  private readonly labs$ = this.labsService.findSummaries().pipe(catchError(() => of<LabSummaryDTO[]>([])), shareReplay(1));
   protected readonly labs = toSignal(this.labs$, { initialValue: [] });
   private readonly labRouteCode = toSignal(this.route.paramMap.pipe(
     map((params) => (params.get('code') ?? '').trim()),
@@ -363,11 +363,11 @@ export class Productions {
     return [...new Set(values.map((value) => (value ?? '').trim()).filter(Boolean))];
   }
 
-  private labIdentifier(lab: LabDTO | null | undefined): string {
+  private labIdentifier(lab: LabSummaryDTO | null | undefined): string {
     return ((lab as { code?: string } | null)?.code ?? lab?.acronym ?? '').trim();
   }
 
-  private findLabByRouteCode(routeCode: string, labs: readonly LabDTO[]): LabDTO | null {
+  private findLabByRouteCode(routeCode: string, labs: readonly LabSummaryDTO[]): LabSummaryDTO | null {
     const normalized = routeCode.trim().toLowerCase();
     if (!normalized) return null;
     return labs.find((lab) => [this.labIdentifier(lab), lab.acronym ?? '', lab.titleFr ?? '', lab.titleEn ?? '']

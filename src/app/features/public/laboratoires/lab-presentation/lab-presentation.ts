@@ -6,7 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 
 import { LabsService } from '../../../../core/services/labs.service';
-import { AssociationType, LabDTO, MemberDTO } from '../../../../core/models/api.models';
+import { AssociationType, LabDTO, LabSummaryDTO, MemberDTO } from '../../../../core/models/api.models';
 import { PageHeroComponent } from '../../../../shared/components/page-hero/page-hero';
 import { SectionTitleComponent } from '../../../../shared/components/public/section-title/section-title';
 import { EmptyStateComponent } from '../../../../shared/components/public/empty-state/empty-state';
@@ -95,7 +95,8 @@ export class LabPresentation {
       this.route.paramMap.pipe(map((params) => (params.get('code') ?? '').trim()), distinctUntilChanged()),
       this.reloadLab.pipe(
         startWith(undefined),
-        switchMap(() => this.labsService.findAll().pipe(catchError(() => of(null))))
+        // The light list (names only) is enough to find the lab; its full record is loaded next.
+        switchMap(() => this.labsService.findSummaries().pipe(catchError(() => of(null))))
       )
     ]).pipe(
       tap(() => {
@@ -285,11 +286,11 @@ export class LabPresentation {
     return id ? (this.lab()?.members ?? []).find((member) => member.id === id) ?? null : null;
   }
 
-  private labIdentifier(lab: LabDTO | null | undefined): string {
+  private labIdentifier(lab: LabDTO | LabSummaryDTO | null | undefined): string {
     return ((lab as { code?: string } | null)?.code ?? lab?.acronym ?? '').trim();
   }
 
-  private findLabByRouteCode(routeCode: string, labs: readonly LabDTO[]): LabDTO | null {
+  private findLabByRouteCode(routeCode: string, labs: readonly LabSummaryDTO[]): LabSummaryDTO | null {
     const normalized = routeCode.trim().toLowerCase();
     if (!normalized) return null;
     return labs.find((lab) => {
