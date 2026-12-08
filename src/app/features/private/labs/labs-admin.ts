@@ -12,7 +12,8 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
-import { LabDTO, MemberDTO, ThematiqueRechercheDTO } from '../../../core/models/api.models';
+import { LabDTO, MemberDTO, SocialLinksDTO, ThematiqueRechercheDTO } from '../../../core/models/api.models';
+import { SOCIAL_PLATFORMS, SOCIAL_URL_PATTERN } from '../../../core/utils/social-links';
 import { LabsService } from '../../../core/services/labs.service';
 import { MembersService } from '../../../core/services/members.service';
 import { ThematiquesService } from '../../../core/services/thematiques.service';
@@ -90,6 +91,18 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           </label>
         </div>
 
+        <h3 class="admin-form__section">Réseaux sociaux <small>(icônes affichées sur la page publique du labo)</small></h3>
+        <div class="admin-form__grid" formGroupName="socialLinks">
+          @for (platform of socialPlatforms; track platform.key) {
+            <label class="admin-field"><span>{{ platform.label }}</span>
+              <input pInputText type="url" [formControlName]="platform.key" [placeholder]="platform.placeholder" maxlength="500" />
+              @if (form.controls.socialLinks.get(platform.key)?.invalid) {
+                <small class="admin-error">Adresse complète attendue, commençant par https://</small>
+              }
+            </label>
+          }
+        </div>
+
         <h3 class="admin-form__section">Accréditation</h3>
         <div class="admin-form__grid">
           <label class="admin-field"><span>Début</span>
@@ -163,6 +176,8 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     .map((theme) => ({ value: theme.id ?? `new:${theme.name}`, label: theme.name ?? '' }))
     .sort((a, b) => a.label.localeCompare(b.label)));
 
+  protected readonly socialPlatforms = SOCIAL_PLATFORMS;
+
   protected readonly form = this.fb.group({
     acronym: ['', Validators.required],
     titleFr: ['', Validators.required],
@@ -173,6 +188,13 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     program: [''],
     email: ['', Validators.email],
     description: ['', Validators.maxLength(4000)],
+    socialLinks: this.fb.group({
+      facebook: ['', Validators.pattern(SOCIAL_URL_PATTERN)],
+      linkedin: ['', Validators.pattern(SOCIAL_URL_PATTERN)],
+      x: ['', Validators.pattern(SOCIAL_URL_PATTERN)],
+      youtube: ['', Validators.pattern(SOCIAL_URL_PATTERN)],
+      instagram: ['', Validators.pattern(SOCIAL_URL_PATTERN)]
+    }),
     accreditationStart: [null as Date | null],
     accreditationEnd: [null as Date | null],
     directeurId: [null as string | null],
@@ -221,6 +243,13 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       program: lab.program ?? '',
       email: lab.email ?? '',
       description: lab.description ?? '',
+      socialLinks: {
+        facebook: lab.socialLinks?.facebook ?? '',
+        linkedin: lab.socialLinks?.linkedin ?? '',
+        x: lab.socialLinks?.x ?? '',
+        youtube: lab.socialLinks?.youtube ?? '',
+        instagram: lab.socialLinks?.instagram ?? ''
+      },
       accreditationStart: parseIsoDate(lab.accreditationStart),
       accreditationEnd: parseIsoDate(lab.accreditationEnd),
       directeurId: lab.directeur?.id ?? null,
@@ -263,6 +292,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       program: value.program?.trim() || undefined,
       email: value.email?.trim() || undefined,
       description: value.description?.trim() || null,
+      socialLinks: this.socialLinksPayload(value.socialLinks),
       accreditationStart: toIsoDate(value.accreditationStart),
       accreditationEnd: toIsoDate(value.accreditationEnd),
       department: this.current?.department,
@@ -294,5 +324,17 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     return members
       .map((member) => ({ value: member.id as string, label: memberName(member) }))
       .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  /** Trimmed links; a cleared field is sent as null so the link is removed. */
+  private socialLinksPayload(links: Partial<Record<keyof SocialLinksDTO, string | null>>): SocialLinksDTO {
+    const clean = (value: string | null | undefined) => value?.trim() || null;
+    return {
+      facebook: clean(links.facebook),
+      linkedin: clean(links.linkedin),
+      x: clean(links.x),
+      youtube: clean(links.youtube),
+      instagram: clean(links.instagram)
+    };
   }
 }

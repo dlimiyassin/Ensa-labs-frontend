@@ -252,6 +252,15 @@ export interface LabSummaryDTO {
   axes?: string[];
 }
 
+/** Social network pages of a lab: full addresses, empty when the lab has none. */
+export interface SocialLinksDTO {
+  facebook?: string | null;
+  linkedin?: string | null;
+  x?: string | null;
+  youtube?: string | null;
+  instagram?: string | null;
+}
+
 export interface LabDTO {
   id?: string;
   code?: string;
@@ -268,6 +277,8 @@ export interface LabDTO {
   email?: string;
   /** Presentation paragraph ("À propos"). */
   description?: string | null;
+  /** Social network pages, each optional. */
+  socialLinks?: SocialLinksDTO | null;
   directeur?: MemberDTO | null;
   directeurAdjoint?: MemberDTO | null;
   members?: MemberDTO[];

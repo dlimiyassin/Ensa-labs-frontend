@@ -7,6 +7,7 @@ import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Su
 
 import { LabsService } from '../../../../core/services/labs.service';
 import { AssociationType, LabDTO, LabSummaryDTO, MemberDTO } from '../../../../core/models/api.models';
+import { socialEntries } from '../../../../core/utils/social-links';
 import { PageHeroComponent } from '../../../../shared/components/page-hero/page-hero';
 import { SectionTitleComponent } from '../../../../shared/components/public/section-title/section-title';
 import { EmptyStateComponent } from '../../../../shared/components/public/empty-state/empty-state';
@@ -205,6 +206,9 @@ export class LabPresentation {
     const name = (lab?.titleEn ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
     return name ? `${name}, ${AFFILIATION_INSTITUTION}` : '';
   });
+
+  /** Filled social network links, shown as brand icons under the contact e-mail. */
+  protected readonly socialLinks = computed(() => socialEntries(this.lab()?.socialLinks));
 
   protected readonly hasAbout = computed(() => {
     const entity = this.lab();

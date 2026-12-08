@@ -185,3 +185,54 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Social network links: round buttons in each platform's colour. */
+.lab-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-social__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 14px -8px rgb(15 23 42 / 0.45);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.lab-social__link .pi {
+  font-size: 1.1rem;
+}
+
+.lab-social__link svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.lab-social__link:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 18px -8px rgb(15 23 42 / 0.5);
+}
+
+.lab-social__link:focus-visible {
+  outline: 2px solid var(--blue-color);
+  outline-offset: 3px;
+}
+
+.lab-social__link--facebook { background: #1877f2; }
+.lab-social__link--linkedin { background: #0a66c2; }
+.lab-social__link--x { background: #0f1419; }
+.lab-social__link--youtube { background: #ff0033; }
+.lab-social__link--instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
