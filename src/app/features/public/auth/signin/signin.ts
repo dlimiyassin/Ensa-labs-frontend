@@ -17,9 +17,6 @@ interface TestProfileCredentials {
   password: string;
 }
 
-/** Default password of the seeded admin account (UserSeeder.DEFAULT_ADMIN_PASSWORD). */
-const SEED_ADMIN_PASSWORD = 'AA111';
-
 @Component({
   selector: 'app-signin',
   imports: [ReactiveFormsModule, RouterLink],
@@ -80,91 +77,6 @@ export class Signin {
             : 'Impossible de récupérer ce profil de test.'
         )
       });
-  }
-
-  readonly accountGroups = [
-    {
-      label: 'Super-administrateur',
-      accounts: [
-        { username: 'admin' }
-      ]
-    },
-    {
-      label: 'Directeurs de laboratoire',
-      accounts: [
-        { username: 'rabha.allaoui' },
-        { username: 'soufiane.belhouideg' }
-      ]
-    },
-    {
-      label: 'Directeurs adjoints',
-      accounts: [
-        { username: 'mohamed.el alaoui' },
-        { username: 'aziz.hirri' }
-      ]
-    },
-    {
-      label: "Chefs d'équipe",
-      accounts: [
-        { username: 'taj eddine.khalili' },
-        { username: 'salwa.tsouli sarhir' }
-      ]
-    },
-    {
-      label: 'Chercheurs — LaRESI',
-      accounts: [
-        { username: 'bahaa eddine.elbaghazaoui' },
-        { username: 'hamza.touil' },
-        { username: 'hamid.sadiki' },
-        { username: 'hamid.ouanan' },
-        { username: 'khalid.ounachad' }
-      ]
-    },
-    {
-      label: 'Chercheurs — LRSTA',
-      accounts: [
-        { username: 'mostapha.oulcaid' },
-        { username: 'hasna.chakir' },
-        { username: 'karim.lahlou' }
-      ]
-    },
-    {
-      label: 'Doctorants',
-      accounts: [
-        { username: 'hajar.abdeljalili' },
-        { username: 'abdelaati.bourzik' },
-        { username: 'abderrazzak.ait ouaddi' },
-        { username: 'abdelhak.ouzguid' }
-      ]
-    }
-  ];
-
-  selectAccount(username: string): void {
-    this.signinForm.patchValue({
-      username: username,
-      password: this.seedPasswordFor(username)
-    });
-
-    this.signinForm.markAsUntouched();
-    this.signinForm.markAsPristine();
-    this.errorMessage.set(null);
-    this.showPassword.set(false);
-  }
-
-  /**
-   * Seeded researchers use their CIN as password: (firstName + lastName) in
-   * upper case, cut or padded with zeros to 8 characters (see UserSeeder).
-   * The username is "firstname.lastname", so the CIN can be rebuilt from it.
-   * The seeded admin uses the default admin password of UserSeeder.
-   */
-  private seedPasswordFor(username: string): string {
-    if (!username) {
-      return '';
-    }
-    if (username === 'admin') {
-      return SEED_ADMIN_PASSWORD;
-    }
-    return (username.replace('.', '').toUpperCase() + '00000000').substring(0, 8);
   }
 
   submit(): void {

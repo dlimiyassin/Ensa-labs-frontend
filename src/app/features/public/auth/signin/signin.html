@@ -42,30 +42,6 @@
       </div>
     }
 
-    <!-- Sélecteur de comptes -->
-    <label>
-      Sélectionner un compte
-
-      <select
-        class="account-select"
-        #accountSelect
-        (change)="selectAccount(accountSelect.value)"
-        [disabled]="isSubmitting()"
-      >
-        <option value="">Choisir un compte...</option>
-
-        @for (group of accountGroups; track group.label) {
-          <optgroup [label]="group.label">
-            @for (account of group.accounts; track account.username) {
-              <option [value]="account.username">
-                {{ account.username }}
-              </option>
-            }
-          </optgroup>
-        }
-      </select>
-    </label>
-
     <!-- Nom d'utilisateur -->
     <label>
       Adresse e-mail ou nom d’utilisateur

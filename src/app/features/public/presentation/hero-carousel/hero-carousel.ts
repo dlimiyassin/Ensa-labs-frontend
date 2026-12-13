@@ -35,20 +35,6 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
       title: 'Des plateformes \u00e9quip\u00e9es pour l\u2019exp\u00e9rimentation',
       ctaLabel: 'Voir les \u00e9quipements',
       ctaRoute: '/ressources/equipements'
-    },
-    {
-      image: 'images/home/lab-seminar.jpg',
-      alt: 'S\u00e9minaire de recherche pr\u00e9sent\u00e9 devant des doctorants et \u00e9tudiants',
-      title: 'Une recherche partag\u00e9e et transmise',
-      ctaLabel: 'Voir les publications',
-      ctaRoute: '/publications'
-    },
-    {
-      image: 'images/home/lab-supervision.jpg',
-      alt: 'Un enseignant-chercheur accompagne des \u00e9tudiants sur leurs ordinateurs en salle de travaux',
-      title: 'Innovation au service du territoire',
-      ctaLabel: 'D\u00e9couvrir nos partenariats',
-      ctaRoute: '/partenariats'
     }
   ];
 
