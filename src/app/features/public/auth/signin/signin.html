@@ -22,26 +22,6 @@
       </p>
     </div>
 
-    @if (testProfiles().length) {
-      <div class="test-profile-picker">
-        <label for="test-profile">Profil de test</label>
-        <select id="test-profile" #testProfileSelect aria-describedby="test-profile-help"
-                [disabled]="isLoadingTestCredentials() || isSubmitting()"
-                (change)="selectTestProfile(testProfileSelect)">
-          <option value="" disabled selected>
-            {{ isLoadingTestCredentials() ? 'Chargement…' : 'Choisir un profil de test' }}
-          </option>
-          @for (profile of testProfiles(); track profile.id) {
-            <option [value]="profile.id">{{ profile.label }}</option>
-          }
-        </select>
-        <small id="test-profile-help">Les profils sont en lecture seule. Ce menu sera retiré à la fin de la phase de test.</small>
-        @if (testProfileError()) {
-          <small class="field-error" role="alert">{{ testProfileError() }}</small>
-        }
-      </div>
-    }
-
     <!-- Nom d'utilisateur -->
     <label>
       Adresse e-mail ou nom d’utilisateur
@@ -102,7 +82,7 @@
 
     <!-- Connexion -->
     <button type="submit" class="signin-submit"
-            [disabled]="isSubmitting() || isLoadingTestCredentials()">
+            [disabled]="isSubmitting()">
       {{ isSubmitting() ? 'Connexion...' : 'Se connecter' }}
     </button>
 

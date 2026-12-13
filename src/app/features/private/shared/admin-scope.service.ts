@@ -19,7 +19,7 @@ export class AdminScopeService {
   private readonly selectedLabState = signal<string | null>(null);
 
   readonly labs = this.labsState.asReadonly();
-  readonly canWrite = computed(() => !!this.auth.currentUser() && !this.auth.isReadOnlyTestProfile());
+  readonly canWrite = computed(() => !!this.auth.currentUser());
   readonly labOptions = computed<Option[]>(() => this.labsState()
     .filter((lab) => !!lab.acronym)
     .map((lab) => ({ value: lab.acronym as string, label: `${lab.acronym} — ${lab.titleFr ?? ''}`.trim() })));
