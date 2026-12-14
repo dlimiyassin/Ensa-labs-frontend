@@ -18,7 +18,7 @@ import { LabsService } from '../../../core/services/labs.service';
 import { MembersService } from '../../../core/services/members.service';
 import { ThematiquesService } from '../../../core/services/thematiques.service';
 import { AdminCrudPage } from '../shared/admin-crud-page';
-import { matchesSearch, memberName, parseIsoDate, toIsoDate } from '../shared/admin-utils';
+import { eligibleLeader, matchesSearch, memberName, parseIsoDate, toIsoDate } from '../shared/admin-utils';
 import { AdminPageHeaderComponent } from '../shared/page-header';
 
 @Component({
@@ -162,7 +162,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
   private readonly extraThemes = signal<ThematiqueRechercheDTO[]>([]);
   private readonly catalogue = toSignal(this.thematiquesService.findAll().pipe(catchError(() => of<ThematiqueRechercheDTO[]>([]))), { initialValue: [] });
 
-  protected readonly memberOptions = computed(() => this.toOptions(this.labMembers()));
+  protected readonly memberOptions = computed(() => this.toOptions(this.labMembers().filter(eligibleLeader)));
   /** Elected council seats: permanent members other than the director and the deputy. */
   protected readonly electedOptions = computed(() => {
     this.leaderChanges();

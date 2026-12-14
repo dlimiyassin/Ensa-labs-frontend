@@ -17,6 +17,10 @@ export function apiErrorMessage(error: unknown, fallback = "L'opération a écho
   return body?.message || fallback;
 }
 
+export function eligibleLeader(member: MemberDTO): boolean {
+  return member.associationType === 'PERMANENT' && ['PES', 'MCA', 'MCH', 'PA'].includes(member.grade ?? '');
+}
+
 export function memberName(member: MemberDTO | null | undefined): string {
   return `${member?.firstName ?? ''} ${member?.lastName ?? ''}`.trim();
 }

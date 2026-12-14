@@ -13,7 +13,7 @@ import { EquipeDTO, MemberDTO } from '../../../core/models/api.models';
 import { EquipesService } from '../../../core/services/equipes.service';
 import { MembersService } from '../../../core/services/members.service';
 import { AdminCrudPage } from '../shared/admin-crud-page';
-import { matchesSearch, memberName } from '../shared/admin-utils';
+import { eligibleLeader, matchesSearch, memberName } from '../shared/admin-utils';
 import { AdminPageHeaderComponent } from '../shared/page-header';
 
 @Component({
@@ -67,7 +67,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
           <p-select formControlName="labAcronym" [options]="scope.writableLabOptions()" optionLabel="value" optionValue="value" appendTo="body" />
         </label>
         <label class="admin-field"><span>Responsable</span>
-          <p-select formControlName="responsableId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true"
+          <p-select formControlName="responsableId" [options]="leaderOptions()" optionLabel="label" optionValue="value" [filter]="true"
                     [showClear]="true" placeholder="Aucun" appendTo="body" />
         </label>
         <label class="admin-field"><span>Membres</span>
@@ -93,10 +93,14 @@ export class EquipesAdmin extends AdminCrudPage<EquipeDTO> {
   private readonly formLab = signal<string | null>(null);
   private current: EquipeDTO | null = null;
 
-  protected readonly memberOptions = computed(() => this.members()
-    .filter((member) => member.labAcronym === this.formLab())
-    .map((member) => ({ value: member.id as string, label: memberName(member) }))
-    .sort((a, b) => a.label.localeCompare(b.label)));
+  private readonly labMembers = computed(() => this.members().filter((member) => member.labAcronym === this.formLab()));
+  protected readonly memberOptions = computed(() => this.toOptions(this.labMembers()));
+  protected readonly leaderOptions = computed(() => this.toOptions(this.labMembers().filter(eligibleLeader)));
+
+  private toOptions(members: MemberDTO[]) {
+    return members.map((member) => ({ value: member.id as string, label: memberName(member) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
 
   protected readonly form = this.fb.group({
     name: ['', Validators.required],

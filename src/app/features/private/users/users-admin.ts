@@ -109,9 +109,9 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
               <small class="admin-hint-warn">
                 <i class="pi pi-exclamation-triangle"></i>
                 @if (form.controls.cin.value?.trim()) {
-                  <span>Mot de passe vide : le compte aura le CIN comme mot de passe (<code>{{ form.controls.cin.value?.trim() }}</code>).</span>
+                  <span>Mot de passe vide : le compte aura le CIN comme mot de passe.</span>
                 } @else {
-                  <span>CIN et mot de passe vides : le compte aura le mot de passe par défaut <code>{{ defaultPassword }}</code>.</span>
+                  <span>CIN et mot de passe vides : le compte aura le mot de passe par défaut.</span>
                 }
               </small>
             }
@@ -135,8 +135,6 @@ export class UsersAdmin extends AdminCrudPage<UserDTO> {
   protected readonly statusOptions = USER_STATUS_OPTIONS;
   protected readonly statusLabels: Record<string, string> = USER_STATUS_LABELS;
   protected readonly superAdminLabel = ROLE_LABELS.ROLE_SUPER_ADMIN;
-  /** Password the backend gives a new account when both the password and the CIN are empty (UserManagementService). */
-  protected readonly defaultPassword = 'ChangeMe123!';
 
   private readonly roles = toSignal(this.rolesService.findAll().pipe(catchError(() => of<RoleDto[]>([]))), { initialValue: [] });
   private readonly members = toSignal(this.membersService.findAll().pipe(catchError(() => of<MemberDTO[]>([]))), { initialValue: [] });
