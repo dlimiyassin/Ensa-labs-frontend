@@ -1,8 +1,9 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, of, switchMap, throwError } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
-import { AuthService, SKIP_AUTH } from './auth.service';
+import { AuthService, PASSWORD_CHANGE_ROUTE, SKIP_AUTH } from './auth.service';
 
 /** GET endpoints that are not public and therefore need the access token. */
 const PRIVATE_READ_PREFIXES = ['/api/account', '/api/users', '/api/roles', '/api/publications/manage', '/api/publications/duplicates'];
@@ -18,6 +19,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const authService = inject(AuthService);
+  const router = inject(Router);
   if (!authService.isAuthenticated()) {
     return next(req);
   }
@@ -29,6 +31,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return token$.pipe(
     switchMap((token) => next(withToken(req, token)).pipe(
       catchError((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 403
+            && error.error?.code === 'PASSWORD_CHANGE_REQUIRED') {
+          void router.navigateByUrl(PASSWORD_CHANGE_ROUTE);
+          return throwError(() => error);
+        }
         if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
           return throwError(() => error);
         }

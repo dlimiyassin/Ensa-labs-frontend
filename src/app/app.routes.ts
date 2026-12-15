@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { LayoutPage } from './layout/layout-page';
 import { Signin } from './features/public/auth/signin/signin';
-import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { authGuard, guestGuard, passwordChangeGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
 
@@ -19,6 +19,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/public/auth/forgot-password/forgot-password').then(m => m.ForgotPassword),
     canActivate: [guestGuard],
     title: 'Mot de passe oublié | ENSA Labs'
+  },
+  // FIRST LOGIN: an initial password is replaced before the dashboard opens
+  {
+    path: 'changer-mot-de-passe',
+    loadComponent: () => import('./features/public/auth/change-password/change-password').then(m => m.ChangePassword),
+    canActivate: [passwordChangeGuard],
+    title: 'Choisir un mot de passe | ENSA Labs'
   },
   {
     path: 'reinitialiser-mot-de-passe',

@@ -337,6 +337,8 @@ export interface JWTAuthResponse {
   tokenType?: string;
   /** Access token lifetime in seconds. */
   expiresIn?: number;
+  /** True until the user replaces an initial or administrator-set password. */
+  mustChangePassword?: boolean;
 }
 
 /** Error body returned by the backend GlobalExceptionHandler. */

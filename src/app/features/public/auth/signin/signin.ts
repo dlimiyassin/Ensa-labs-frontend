@@ -62,7 +62,9 @@ export class Signin {
           this.errorMessage.set(
             status === 0
               ? 'Serveur injoignable. Vérifiez que le backend est démarré.'
-              : 'Identifiants incorrects ou compte indisponible. Après 5 échecs en 15 minutes, la connexion est bloquée pendant 15 minutes.'
+              : status === 429
+                ? 'Trop de tentatives de connexion depuis cette adresse. Réessayez dans 15 minutes.'
+                : 'Identifiants incorrects ou compte indisponible. Après 5 échecs en 15 minutes, la connexion est bloquée pendant 15 minutes.'
           );
         }
       });

@@ -3,7 +3,7 @@ import { HttpClient, HttpContext, HttpContextToken } from '@angular/common/http'
 import { Router } from '@angular/router';
 import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
-import { AppRole, CurrentUserDTO, JWTAuthResponse, LoginDto, RegisterDto, RegisterResponse } from '../models/api.models';
+import { AppRole, CurrentUserDTO, JWTAuthResponse, LoginDto, PasswordChangeDTO, RegisterDto, RegisterResponse } from '../models/api.models';
 
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
@@ -13,6 +13,8 @@ const EXPIRY_MARGIN_MS = 15_000;
 export const LOGIN_ROUTE = '/private-backdoor-7';
 export const PRIVATE_HOME = '/private';
 export const PUBLIC_HOME = '/';
+/** Page where a user replaces an initial password before using the dashboard. */
+export const PASSWORD_CHANGE_ROUTE = '/changer-mot-de-passe';
 
 /** Marks requests the auth interceptor must leave untouched (login, refresh). */
 export const SKIP_AUTH = new HttpContextToken<boolean>(() => false);
@@ -21,6 +23,8 @@ interface JwtPayload {
   sub?: string;
   exp?: number;
   roles?: string[];
+  /** Set on the access token while the password must be changed (see JWTUtil.PASSWORD_CHANGE_CLAIM). */
+  pwd_change?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -30,7 +34,14 @@ export class AuthService {
   private readonly endpoint = `${API_BASE_URL}/api/auth`;
 
   private readonly currentUserState = signal<CurrentUserDTO | null>(null);
+  private readonly passwordChangeState = signal(readPasswordChangeFlag(localStorage.getItem(ACCESS_TOKEN_KEY)));
   private refreshInFlight$: Observable<string> | null = null;
+
+  /**
+   * True while the account still has an initial (CIN, default or administrator-set) password: the API
+   * then refuses everything but the password change, and the dashboard routes lead to that page.
+   */
+  readonly passwordChangeRequired = this.passwordChangeState.asReadonly();
 
   /** The signed-in account with its lab / team scope, once loaded. */
   readonly currentUser = this.currentUserState.asReadonly();
@@ -62,6 +73,16 @@ export class AuthService {
         tap((response) => this.persistTokens(response)),
         switchMap(() => this.loadCurrentUser())
       );
+  }
+
+  /**
+   * Replaces the password of the signed-in account. The server revokes the previous refresh tokens
+   * and answers with new tokens for this session, which replace the stored ones.
+   */
+  changePassword(payload: PasswordChangeDTO): Observable<void> {
+    return this.http
+      .put<JWTAuthResponse>(`${API_BASE_URL}/api/account/password`, payload)
+      .pipe(tap((response) => this.persistTokens(response)), map(() => undefined));
   }
 
   register(payload: RegisterDto): Observable<RegisterResponse> {
@@ -155,12 +176,14 @@ export class AuthService {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     this.currentUserState.set(null);
+    this.passwordChangeState.set(false);
     this.refreshInFlight$ = null;
   }
 
   private persistTokens(response: JWTAuthResponse): void {
     if (response.accessToken) {
       localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
+      this.passwordChangeState.set(readPasswordChangeFlag(response.accessToken));
     }
     if (response.refreshToken) {
       localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
@@ -182,6 +205,10 @@ function decodePayload(token: string): JwtPayload | null {
   } catch {
     return null;
   }
+}
+
+function readPasswordChangeFlag(token: string | null): boolean {
+  return !!token && decodePayload(token)?.pwd_change === true;
 }
 
 function isTokenValid(token: string | null): boolean {
