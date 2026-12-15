@@ -107,7 +107,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
                         [showClear]="true" [filter]="true" placeholder="Choisir l'encadrant" appendTo="body" />
             </label>
           }
-          <label class="admin-field"><span>Rôle dans le laboratoire <small>(directeur ou adjoint : remplace la personne en poste)</small></span>
+          <label class="admin-field"><span>Rôle dans le laboratoire <small>{{ auth.isSuperAdmin() ? '(directeur ou adjoint : remplace la personne en poste)' : '(directeur et adjoint : nommés par le super-administrateur)' }}</small></span>
             <p-select formControlName="roleInLab" [options]="roleInLabOptions" optionLabel="label" optionValue="value" appendTo="body" />
           </label>
         </div>
@@ -177,6 +177,7 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
     this.current = null;
     this.editingId.set(null);
     this.form.reset({ associationType: 'PERMANENT', encadrantId: null, roleInLab: 'MEMBER', labAcronym: this.scope.defaultLab() ?? '', image: null });
+    this.lockRoleInLab();
     this.dialogVisible.set(true);
   }
 
@@ -196,6 +197,7 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
       labAcronym: member.labAcronym ?? '',
       image: member.image ?? null
     });
+    this.lockRoleInLab();
     this.dialogVisible.set(true);
   }
 
@@ -226,5 +228,12 @@ export class MembersAdmin extends AdminCrudPage<MemberDTO> {
 
   protected remove(member: MemberDTO): void {
     this.askDelete(memberName(member), () => this.membersService.delete(member.id as string));
+  }
+
+  /** The role in the lab names the director or the deputy: only a super administrator changes it. */
+  private lockRoleInLab(): void {
+    const control = this.form.controls.roleInLab;
+    if (this.auth.isSuperAdmin()) control.enable({ emitEvent: false });
+    else control.disable({ emitEvent: false });
   }
 }

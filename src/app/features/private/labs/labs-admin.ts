@@ -116,10 +116,10 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
         @if (editingId()) {
           <h3 class="admin-form__section">Conseil du laboratoire</h3>
           <div class="admin-form__grid">
-            <label class="admin-field"><span>Directeur</span>
+            <label class="admin-field"><span>Directeur @if (!auth.isSuperAdmin()) { <small>(nommé par le super-administrateur)</small> }</span>
               <p-select formControlName="directeurId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" placeholder="—" appendTo="body" />
             </label>
-            <label class="admin-field"><span>Directeur adjoint</span>
+            <label class="admin-field"><span>Directeur adjoint @if (!auth.isSuperAdmin()) { <small>(nommé par le super-administrateur)</small> }</span>
               <p-select formControlName="directeurAdjointId" [options]="memberOptions()" optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" placeholder="—" appendTo="body" />
             </label>
             <label class="admin-field admin-field--wide"><span>Enseignants-chercheurs élus <small>(2 membres permanents, élus par leurs pairs)</small></span>
@@ -224,6 +224,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
     this.labMembers.set([]);
     this.extraThemes.set([]);
     this.form.reset({ thematiqueIds: [], conseilEnseignantIds: [] });
+    this.lockDirection();
     this.dialogVisible.set(true);
   }
 
@@ -258,6 +259,7 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       representantDoctorantsId: lab.representantDoctorants?.id ?? null,
       thematiqueIds: (lab.thematiquesRecherche ?? []).map((theme) => theme.id as string)
     });
+    this.lockDirection();
     this.dialogVisible.set(true);
   }
 
@@ -336,5 +338,13 @@ export class LabsAdmin extends AdminCrudPage<LabDTO> {
       youtube: clean(links.youtube),
       instagram: clean(links.instagram)
     };
+  }
+
+  /** Only a super administrator appoints the director and the deputy (the API refuses it otherwise). */
+  private lockDirection(): void {
+    for (const control of [this.form.controls.directeurId, this.form.controls.directeurAdjointId]) {
+      if (this.auth.isSuperAdmin()) control.enable({ emitEvent: false });
+      else control.disable({ emitEvent: false });
+    }
   }
 }
