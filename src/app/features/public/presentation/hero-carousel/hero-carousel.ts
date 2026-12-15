@@ -1,8 +1,5 @@
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AnimateDirective } from '../../../../shared/animations/animate.directive';
-
-type NavigationDirection = 'forward' | 'backward';
 
 interface HeroSlide {
   readonly image: string;
@@ -15,7 +12,7 @@ interface HeroSlide {
 @Component({
   selector: 'app-hero-carousel',
   standalone: true,
-  imports: [AnimateDirective, RouterModule],
+  imports: [RouterModule],
   templateUrl: './hero-carousel.html',
   styleUrl: './hero-carousel.css'
 })
@@ -39,27 +36,14 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
   ];
 
   readonly currentIndex = signal(0);
-  readonly previousIndex = signal<number | null>(null);
-  readonly direction = signal<NavigationDirection>('forward');
   readonly isPaused = signal(false);
 
-  /**
-   * Incremented each time a slide becomes active.
-   * Used as a @for track key in the template so Angular re-creates the
-   * progress span — restarting the CSS animation cleanly from 0.
-   */
-  readonly progressEpoch = signal(0);
-
   readonly currentSlide = computed(() => this.slides[this.currentIndex()]);
-  readonly previousSlide = computed(() => {
-    const index = this.previousIndex();
-    return index === null ? null : this.slides[index];
-  });
+  readonly titleWords = computed(() => this.currentSlide().title.split(/\s+/));
 
   /** Total visible duration of each slide in ms. */
   readonly autoPlayInterval = 6500;
 
-  private animationResetTimeout: ReturnType<typeof setTimeout> | null = null;
   private autoPlayTimer: ReturnType<typeof setTimeout> | null = null;
   private reducedMotion = false;
 
@@ -80,27 +64,23 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearTimer();
-    if (this.animationResetTimeout) {
-      clearTimeout(this.animationResetTimeout);
-    }
   }
 
   next(): void {
     const target = (this.currentIndex() + 1) % this.slides.length;
-    this.navigateTo(target, 'forward');
+    this.navigateTo(target);
   }
 
   previous(): void {
     const target = (this.currentIndex() - 1 + this.slides.length) % this.slides.length;
-    this.navigateTo(target, 'backward');
+    this.navigateTo(target);
   }
 
   goTo(index: number): void {
     if (index === this.currentIndex() || index < 0 || index >= this.slides.length) {
       return;
     }
-    const dir: NavigationDirection = index > this.currentIndex() ? 'forward' : 'backward';
-    this.navigateTo(index, dir);
+    this.navigateTo(index);
   }
 
   pauseAutoPlay(): void {
@@ -123,42 +103,16 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
     this.scheduleNext(remaining);
   }
 
-  /**
-   * CSS animation-duration for the active dot's progress bar.
-   * On a fresh slide: full interval. After a resume: only what remains.
-   * The template re-creates the span on each epoch change, so the animation
-   * always starts at scaleX(0) and runs exactly `progressBarDuration` ms.
-   */
-  get progressBarDuration(): string {
-    const remaining = Math.max(0, this.autoPlayInterval - this.consumedMs);
-    return `${remaining}ms`;
-  }
-
-  protected trackByIndex(index: number): number {
-    return index;
-  }
-
-  private navigateTo(index: number, direction: NavigationDirection): void {
-    this.direction.set(direction);
-    this.previousIndex.set(this.currentIndex());
+  private navigateTo(index: number): void {
     this.currentIndex.set(index);
 
     // New slide — reset the progress state entirely.
     this.consumedMs = 0;
-    this.progressEpoch.update(e => e + 1);
 
     if (!this.reducedMotion && !this.isPaused()) {
       this.clearTimer();
       this.scheduleNext(this.autoPlayInterval);
     }
-
-    if (this.animationResetTimeout) {
-      clearTimeout(this.animationResetTimeout);
-    }
-    this.animationResetTimeout = setTimeout(() => {
-      this.previousIndex.set(null);
-      this.animationResetTimeout = null;
-    }, 620);
   }
 
   private scheduleNext(delay: number): void {

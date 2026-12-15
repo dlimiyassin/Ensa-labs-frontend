@@ -86,6 +86,8 @@ export interface PublicationDTO {
   type?: PublicationType;
   publicationYear?: number;
   authors?: string[];
+  /** Same order as authors. External authors have no member ID. */
+  authorMemberIds?: (string | null)[];
   // ----- article -----
   journal?: string;
   issue?: string;

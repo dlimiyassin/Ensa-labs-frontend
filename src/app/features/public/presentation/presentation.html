@@ -117,12 +117,8 @@
 
     <div class="publications-list" appViewportAnimate="fadeIn" [appViewportAnimateDuration]="450">
       @if (publicationsReady()) {
-        @for (publication of latestPublications(); track publication.id) {
-          <article class="publication-row" [routerLink]="['/publications']">
-            <h3>{{ publication.title }}</h3>
-            <p>{{ publication.meta }}</p>
-            <span>{{ publication.year || 'N/A' }}</span>
-          </article>
+        @for (publication of latestPublications(); track publication.id ?? publication) {
+          <app-production-card [entry]="{ publication: publication }" [preview]="true" />
         }
       } @else {
         @for (item of placeholders.publications; track item) {

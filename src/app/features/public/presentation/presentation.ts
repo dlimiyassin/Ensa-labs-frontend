@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 
+import { ProductionCard } from '../productions/production-card/production-card';
 import { HeroCarouselComponent } from './hero-carousel/hero-carousel';
 import { GlobalAnimationName } from '../../../shared/animations/animations';
 import { ViewportAnimateDirective } from '../../../shared/animations/viewport-animate.directive';
@@ -41,19 +42,13 @@ interface LaboratorySectionModel {
   readonly enterAnimation: GlobalAnimationName;
 }
 
-interface PublicationHighlightModel {
-  readonly id: string;
-  readonly title: string;
-  readonly year: number | null;
-  readonly meta: string;
-}
-
 const COUNTER_DURATION_MS = 1200;
 
 @Component({
   selector: 'app-presentation',
   imports: [
     HeroCarouselComponent,
+    ProductionCard,
     ViewportAnimateDirective,
     RouterLink,
     SectionLinkComponent
@@ -117,16 +112,10 @@ export class Presentation implements AfterViewInit, OnDestroy {
         labAcronym
       })));
 
-  protected readonly latestPublications = computed<readonly PublicationHighlightModel[]>(() =>
+  protected readonly latestPublications = computed<readonly PublicationDTO[]>(() =>
     [...(this.publicationsData() ?? [])]
       .sort((a, b) => (b.publicationYear ?? 0) - (a.publicationYear ?? 0))
-      .slice(0, 5)
-      .map((item) => ({
-        id: item.id ?? `${item.title ?? 'publication'}-${item.publicationYear ?? 'na'}`,
-        title: (item.title ?? 'Sans titre').trim(),
-        year: item.publicationYear ?? null,
-        meta: (item.journal ?? item.containerTitle ?? item.publisher ?? 'Publication scientifique').trim()
-      })));
+      .slice(0, 5));
 
   constructor() {
     // Counters run once the band is on screen AND the data has arrived; if the numbers

@@ -6,6 +6,8 @@
 }
 
 button {
+  border-radius: var(--tab-radius, 0);
+  min-height: var(--tab-height, auto);
   border: 1px solid rgba(15, 23, 42, .14);
   background: #fff;
   color: #334155;

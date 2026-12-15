@@ -1,0 +1,39 @@
+@let c = content();
+<article [class.preview]="preview()">
+  @if (c.year || c.category || c.subtitle) {
+    <header>
+      @if (c.year) { <span class="year">{{ c.year }}</span> }
+      @if (c.category) { <span class="category">{{ c.category }}</span> }
+      @if (c.subtitle) { <span class="subtitle">{{ c.subtitle }}</span> }
+    </header>
+  }
+  <div class="body">
+    @if (c.meta) {
+      <div class="meta">
+        <i class="pi" [class.pi-book]="'publication' in entry()" [class.pi-map-marker]="'event' in entry()"
+           [class.pi-graduation-cap]="'formation' in entry()" [class.pi-user]="'thesis' in entry()" aria-hidden="true"></i>
+        {{ c.meta }}
+      </div>
+    }
+    <h3>
+      @if (preview()) {
+        <a routerLink="/publications">{{ c.heading }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i></a>
+      } @else { {{ c.heading }} }
+    </h3>
+    @if (c.details) {
+      <div class="details">
+        <strong>{{ c.detailsLabel }}</strong>
+        {{ c.details }}
+      </div>
+    }
+    @if (c.description) { <p>{{ c.description }}</p> }
+    @if (!preview() && c.url) {
+      <footer>
+        @if (c.reference) { <span>DOI : {{ c.reference }}</span> }
+        <a [href]="c.url" rel="noopener noreferrer" target="_blank">
+          {{ c.action }} <i class="pi pi-external-link" aria-hidden="true"></i>
+        </a>
+      </footer>
+    }
+  </div>
+</article>
