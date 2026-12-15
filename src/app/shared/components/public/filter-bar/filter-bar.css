@@ -7,6 +7,7 @@
 
 label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .35rem;
   flex: 1 1 10rem;
   min-width: 0;
@@ -20,6 +21,10 @@ label span {
 
 select {
   width: 100%;
+  min-width: 0;
+  border-radius: 10px;
+  min-height: 44px;
+  color: var(--ensa-title);
   border: 1px solid rgba(15, 23, 42, .16);
   background: #fff;
   padding: .5rem .6rem;

@@ -8,8 +8,6 @@ import { RouterModule } from '@angular/router';
   imports: [RouterModule],
   template: `
 <footer class="site-footer">
-  <div class="footer-glow" aria-hidden="true"></div>
-
   <div class="footer-inner">
 
     <!-- Brand column -->
@@ -17,7 +15,7 @@ import { RouterModule } from '@angular/router';
       <div class="footer-logo-wrap">
         <!-- <span class="footer-logo-dot" aria-hidden="true"></span> -->
         <span class="footer-logo">
-          <img src="images/logo.png" alt="RechercheUni" width="180" height="32" />
+          <img src="images/logo.png" alt="ENSA Béni Mellal" width="180" height="32" />
         </span>
       </div>
       <p class="footer-tagline">
@@ -35,6 +33,7 @@ import { RouterModule } from '@angular/router';
 
 <div class="footer-col">
   <span class="footer-col-title">Accueil</span>
+  <a class="footer-link" href="https://ensabm.usms.ac.ma/">ENSA Béni Mellal</a>
   <a class="footer-link" routerLink="/" fragment="labs">Structures de recherche</a>
   <a class="footer-link" routerLink="/" fragment="axes">Domaines de recherche</a>
   <a class="footer-link" routerLink="/publications">Publications récentes</a>
@@ -42,6 +41,7 @@ import { RouterModule } from '@angular/router';
 
 <div class="footer-col">
   <span class="footer-col-title">Laboratoires</span>
+  <a class="footer-link" href="https://poldoc.usms.ac.ma/">Pôle des études doctorales de l’USMS</a>
   @for (lab of labs(); track lab.acronym) {
     <a class="footer-link" [routerLink]="['/laboratoires', lab.acronym]">{{ lab.acronym }}</a>
   }

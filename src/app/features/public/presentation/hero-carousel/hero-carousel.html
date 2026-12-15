@@ -1,43 +1,21 @@
-<section class="hero-carousel" aria-label="Présentation de la plateforme des laboratoires">
-  <div class="hero-carousel__viewport">
-    @if (previousSlide(); as prevSlide) {
-      <div
-        class="hero-carousel__slide hero-carousel__slide--previous"
-        [class.is-exit-forward]="direction() === 'forward'"
-        [class.is-exit-backward]="direction() === 'backward'"
-        [style.backgroundImage]="'url(' + prevSlide.image + ')'"
-        [attr.aria-hidden]="true"
-      ></div>
+<section class="hero-carousel" aria-label="Présentation de la plateforme des laboratoires" aria-roledescription="carrousel">
+  @for (photo of slides; track photo.image) {
+    <img class="hero-photo" [class.current]="$index === currentIndex()" [src]="photo.image"
+         [alt]="photo.alt" [attr.aria-hidden]="$index !== currentIndex()" [attr.fetchpriority]="$first ? 'high' : 'low'" />
+  }
+  <div class="hero-carousel__overlay"></div>
+  <div class="hero-carousel__content">
+    <p class="hero-carousel__eyebrow">Plateforme des laboratoires</p>
+    @for (slide of [currentSlide()]; track slide.image) {
+      <h1 [attr.aria-label]="slide.title">
+        @for (word of titleWords(); track $index) {
+          <span class="word" aria-hidden="true"><span [style.animation-delay.ms]="70 + $index * 42">{{ word }}</span></span>{{ ' ' }}
+        }
+      </h1>
     }
-    <div
-      class="hero-carousel__slide hero-carousel__slide--current"
-      [class.is-enter-forward]="direction() === 'forward'"
-      [class.is-enter-backward]="direction() === 'backward'"
-      [style.backgroundImage]="'url(' + currentSlide().image + ')'"
-      [attr.aria-label]="currentSlide().alt"
-    >
-      <div class="hero-carousel__overlay"></div>
-      @for (slide of [currentSlide()]; track currentIndex()) {
-        <div
-          class="hero-carousel__content"
-          appAnimate="softSlideRight"
-          [appAnimateDuration]="1500"
-          [appAnimateDelay]="500"
-        >
-          <p class="hero-carousel__eyebrow">
-            <span class="hero-carousel__eyebrow-dash" aria-hidden="true"></span>
-            Plateforme des laboratoires
-          </p>
-          <h1>{{ slide.title }}</h1>
-          <a class="hero-carousel__cta" [routerLink]="slide.ctaRoute">
-            {{ slide.ctaLabel }}
-            <svg class="hero-carousel__cta-arrow" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </a>
-        </div>
-      }
-    </div>
+    <a class="hero-carousel__cta" [routerLink]="currentSlide().ctaRoute">
+      {{ currentSlide().ctaLabel }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
+    </a>
   </div>
 
   <button
@@ -63,13 +41,10 @@
 
   <div
     class="hero-carousel__indicators"
-    appAnimate="fadeIn"
-    [appAnimateDuration]="1200"
-    [appAnimateDelay]="220"
     (mouseenter)="pauseAutoPlay()"
     (mouseleave)="resumeAutoPlay()"
   >
-    @for (slide of slides; track trackByIndex($index)) {
+    @for (slide of slides; track slide.image) {
       <button
         type="button"
         class="hero-carousel__dot"

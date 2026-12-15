@@ -11,6 +11,11 @@
 
 .layout-wrapper {
     --announcement-height: 0rem;
+    --header-height: 75px;
+    --ensa-blue: #073695;
+    --ensa-title: #16255c;
+    --ensa-navy: #07225a;
+    --ensa-width: 1108px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -26,7 +31,24 @@
     padding: 0 2rem 2rem 2rem;
 }
 
-.layout-wrapper.hero-active .layout-main {
-    margin-top: var(--announcement-height);
-    padding: 0 0 2rem;
+.layout-wrapper.hero-active .layout-main,
+.layout-main:has(> app-productions) {
+    margin-top: calc(var(--header-height) + var(--announcement-height));
+    padding: 0;
+    --blue-color: var(--ensa-blue);
+    --orange-color: var(--ensa-blue);
+    --text-color: var(--ensa-title);
+    --white-color: #fff;
+    --font-content: var(--font-ui);
+}
+
+@media (max-width: 768px) {
+    .layout-wrapper { --header-height: 61px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layout-wrapper *, .layout-wrapper *::before, .layout-wrapper *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

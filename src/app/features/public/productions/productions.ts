@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, distinctUntilChanged, map, of, shareReplay, switchMap, tap } from 'rxjs';
@@ -8,7 +8,6 @@ import { PageHeroComponent } from '../../../shared/components/page-hero/page-her
 import { LabsService } from '../../../core/services/labs.service';
 import { ProductionsService } from '../../../core/services/productions.service';
 import {
-  FormationDTO,
   LabSummaryDTO,
   ProductionDTO,
   PublicationDTO,
@@ -17,13 +16,12 @@ import {
   ScientificEventType,
   ThesisDTO
 } from '../../../core/models/api.models';
-import { doiLabel, doiUrl, publicationSupport } from '../../../core/utils/publication-links';
+import { ProductionCard } from './production-card/production-card';
 import { TabsComponent, TabItem } from '../../../shared/components/public/tabs/tabs';
 import { FilterBarComponent, FilterField } from '../../../shared/components/public/filter-bar/filter-bar';
 import { EmptyStateComponent } from '../../../shared/components/public/empty-state/empty-state';
 import { SectionTitleComponent } from '../../../shared/components/public/section-title/section-title';
 import { SpinnerComponent } from '../../../shared/components/public/spinner/spinner';
-import { FORMATION_LEVEL_LABELS, FORMATION_TYPE_LABELS } from '../../private/shared/labels';
 
 /**
  * One component for the three public pages of a lab's output, each with its own address:
@@ -97,7 +95,7 @@ const THESIS_STATUS_ONGOING = 'En cours';
 
 @Component({
   selector: 'app-productions',
-  imports: [PageHeroComponent, TabsComponent, FilterBarComponent, EmptyStateComponent, SectionTitleComponent, SpinnerComponent, DatePipe, NgTemplateOutlet],
+  imports: [PageHeroComponent, TabsComponent, FilterBarComponent, EmptyStateComponent, SectionTitleComponent, SpinnerComponent, ProductionCard, NgTemplateOutlet],
   templateUrl: './productions.html',
   styleUrl: './productions.css',
 })
@@ -110,11 +108,6 @@ export class Productions {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly filters = signal<Record<string, string>>({ ...EMPTY_FILTERS });
-
-  protected readonly formationTypeLabels: Record<string, string> = FORMATION_TYPE_LABELS;
-  protected readonly doiUrl = doiUrl;
-  protected readonly doiLabel = doiLabel;
-  protected readonly support = publicationSupport;
 
   protected readonly page = toSignal(
     this.route.data.pipe(map((data) => (data['page'] as ProductionPage | undefined) ?? 'publications')),
@@ -290,34 +283,6 @@ export class Productions {
       });
     }
   });
-
-  // --- Display helpers -----------------------------------------------------------------------
-
-  /** "Authors — Title" (the support and the DOI are shown under it). */
-  protected publicationLine(item: PublicationDTO): string {
-    const authors = (item.authors ?? []).join(', ');
-    return `${authors ? authors + ' — ' : ''}${item.title ?? 'Sans titre'}`;
-  }
-
-  /** "Encadrant : X · Co-encadrant : Y" (each part only when filled). */
-  protected supervision(thesis: ThesisDTO): string {
-    return [
-      thesis.supervisor ? `Encadrant : ${thesis.supervisor}` : '',
-      thesis.coSupervisor ? `Co-encadrant : ${thesis.coSupervisor}` : ''
-    ].filter(Boolean).join(' · ');
-  }
-
-  protected eventEnd(event: ScientificEventDTO): string | null {
-    return event.endDate && event.endDate !== event.startDate ? event.endDate : null;
-  }
-
-  protected formationMeta(formation: FormationDTO): string {
-    return [
-      formation.level ? FORMATION_LEVEL_LABELS[formation.level] : '',
-      formation.speciality ?? '',
-      formation.duration ?? ''
-    ].filter(Boolean).join(' · ');
-  }
 
   private filterTheses(items: readonly ThesisDTO[]): ThesisDTO[] {
     const { supervisor } = this.filters();

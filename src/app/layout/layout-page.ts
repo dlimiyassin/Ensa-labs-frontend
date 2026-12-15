@@ -24,7 +24,7 @@ const PUBLIC_ANNOUNCEMENT = {
       @if (announcement(); as text) {
         <app-topbar class="layout-topbar" [text]="text" />
       }
-      <app-navbar class="layout-navbar" />
+      <app-navbar />
 
       <div class="layout-main font-content">
         @if (isNavigating() && !isHomeRoute()) {

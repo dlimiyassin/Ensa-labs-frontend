@@ -1,10 +1,10 @@
 .presentation-page {
   background: var(--white-color);
-  padding-bottom: 8rem;
+  padding-bottom: 3rem;
 }
 
 .home-section {
-  max-width: 72rem;
+  max-width: calc(var(--ensa-width) + 4rem);
   margin: 0 auto;
   padding: 5rem 2rem;
 }
@@ -73,7 +73,7 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--blue-color) 3%, #ffffff) 0%, var(--white-color) 100%);
   border-radius: 1.5rem;
   margin-top: 2rem;
-  padding: 4rem 3rem 5rem;
+  padding: 4rem 2rem 5rem;
 }
 
 .labs-editorial-list {
@@ -193,11 +193,12 @@
 }
 
 .figures-section {
-  background: color-mix(in srgb, var(--blue-color) 96%, #000000);
+  --orange-color: white;
+  background: var(--ensa-navy);
   border-radius: 1.5rem;
   margin: 2rem auto;
   padding: 4.5rem 3rem;
-  max-width: 72rem;
+  max-width: calc(var(--ensa-width) + 4rem);
 }
 
 .figures-section .section-label {
@@ -325,45 +326,16 @@
   opacity: 0.82;
 }
 
-.publications-section {
-  max-width: 72rem;
-  padding: 5rem 2rem;
-  background: color-mix(in srgb, var(--blue-color) 3%, #ffffff);
-  border-radius: 1.5rem;
-  margin: 0 auto;
-}
-
 .publications-list {
   display: grid;
-  gap: 0.75rem;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.publication-row {
-  border: 1px solid color-mix(in srgb, var(--blue-color) 11%, #fff);
-  border-radius: 0.75rem;
-  padding: 1rem;
+.publication-row[aria-hidden] {
+  padding: 1.5rem;
   display: grid;
-  gap: 0.25rem;
-  cursor: pointer;
-  transition: transform 220ms ease, background 220ms ease;
-}
-
-.publication-row:hover {
-  transform: translateY(-2px);
-  background: color-mix(in srgb, var(--blue-color) 3%, #fff);
-}
-
-.publication-row h3 {
-  margin: 0;
-  color: var(--blue-color);
-  font-size: 1rem;
-}
-
-.publication-row p,
-.publication-row span {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--text-color);
+  gap: .75rem;
 }
 
 @media (max-width: 992px) {
@@ -374,6 +346,11 @@
     margin: 1.5rem 1rem;
     padding: 3rem 1.5rem;
     border-radius: 1rem;
+  }
+
+  .publications-section {
+    margin-inline: auto;
+    padding-inline: 20px;
   }
 
   .figures-grid,
