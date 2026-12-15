@@ -107,7 +107,7 @@ import { AdminPageHeaderComponent } from '../shared/page-header';
                         [showClear]="true" [filter]="true" placeholder="Choisir l'encadrant" appendTo="body" />
             </label>
           }
-          <label class="admin-field"><span>Rôle dans le laboratoire</span>
+          <label class="admin-field"><span>Rôle dans le laboratoire <small>(directeur ou adjoint : remplace la personne en poste)</small></span>
             <p-select formControlName="roleInLab" [options]="roleInLabOptions" optionLabel="label" optionValue="value" appendTo="body" />
           </label>
         </div>
