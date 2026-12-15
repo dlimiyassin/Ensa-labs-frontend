@@ -59,10 +59,16 @@ export class Signin {
               ? error.status
               : -1;
 
+          // 423: the account is blocked after 5 failures; the server gives the time left.
+          const serverMessage = error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
+            ? error.error.message
+            : null;
           this.errorMessage.set(
             status === 0
               ? 'Serveur injoignable. Vérifiez que le backend est démarré.'
-              : 'Identifiants incorrects ou compte indisponible. Après 5 échecs en 15 minutes, la connexion est bloquée pendant 15 minutes.'
+              : status === 423
+                ? serverMessage ?? 'Vous êtes bloqué, revenez dans 15 min.'
+                : 'Identifiants incorrects ou compte indisponible. Après 5 échecs en 15 minutes, la connexion est bloquée pendant 15 minutes.'
           );
         }
       });
